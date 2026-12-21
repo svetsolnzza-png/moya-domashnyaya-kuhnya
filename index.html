@@ -173,7 +173,7 @@ async function renderImport(){
   <div class="panel"><h2>Мои импортированные черновики</h2>
     ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.title||'Рецепт без названия')}</b><div class="muted">${esc(d.platform)} · ${esc(d.source_url)}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся рецепты, добавленные по ссылкам.</div>'}
   </div>`;
-  document.querySelector('#makeimport').onclick=()=>{
+  document.querySelector('#makeimport').onclick=async()=>{
     const url=document.querySelector('#sourceurl').value.trim();
     const platform=document.querySelector('#platform').value;
     const title=document.querySelector('#importtitle').value.trim();
@@ -191,7 +191,7 @@ async function renderImport(){
     renderImport();
     alert('Черновик сохранён в Supabase!');
   };
-  app.querySelectorAll('[data-importdel]').forEach(b=>b.onclick=()=>{
+  app.querySelectorAll('[data-importdel]').forEach(b=>b.onclick=async()=>{
     const draft=importDrafts[Number(b.dataset.importdel)];
     const {error}=await supabase.from('recipe_import_drafts').delete().eq('id',draft.id);
     if(error){alert(error.message);return;}
