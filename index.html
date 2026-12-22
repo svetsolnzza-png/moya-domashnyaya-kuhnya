@@ -1,94 +1,215 @@
-
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4efe5">
-<meta name="description" content="Моя домашняя кухня — рецепты и кето-каталог">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>Моя домашняя кухня</title>
-<style>
-:root{--bg:#f7f3eb;--paper:#fffdf8;--ink:#29352b;--muted:#758071;--green:#55765b;--green2:#e4ecdf;--line:#e7e1d6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-header{padding:22px 18px 16px;background:linear-gradient(135deg,#e7eddf,#f7f0e2);border-bottom:1px solid var(--line)}
-.brand{font:700 28px Georgia,serif}.sub,.muted{color:var(--muted);font-size:13px}
-nav{display:flex;gap:8px;overflow:auto;padding:12px;background:var(--paper);position:sticky;top:0;z-index:2}
-button{border:0;border-radius:999px;padding:10px 14px;background:var(--green2);color:#36543b;font-weight:600;white-space:nowrap}
-nav button.active,.primary{background:var(--green);color:white}
-main{max-width:980px;margin:auto;padding:18px 14px 80px}
-.tools,.actions,.stats{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}
-input,select,textarea{border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--paper);color:var(--ink);font:inherit;min-width:0}
-.search{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
-.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:10px 0}
-.photo{height:140px;background:linear-gradient(135deg,#dce7d4,#f2dfbd);display:flex;align-items:center;justify-content:center;font-size:42px}
-.photo img{width:100%;height:100%;object-fit:cover}.pad,.panel{padding:15px}.card h3,.panel h2{font-family:Georgia,serif}
-.tag{display:inline-block;background:var(--green2);color:#47624a;border-radius:30px;padding:4px 8px;font-size:11px;font-weight:700}
-.stats{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:35px 12px;color:var(--muted)}
-.notice{background:#fff3d9;border:1px solid #f0dfb8;padding:12px;border-radius:12px;color:#70572a;font-size:13px;margin:12px 0}
-.ingredient{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:8px 0}
-.nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.nutrition div{background:#f4f2eb;border-radius:12px;padding:10px;text-align:center}.nutrition b{display:block;font-size:18px}
-@media(max-width:520px){.brand{font-size:25px}.nutrition{grid-template-columns:repeat(2,1fr)}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe5">
+  <meta name="description" content="Моя домашняя кухня — рецепты, кето-каталог и список покупок.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Моя домашняя кухня</title>
+  <style>
+    :root{--bg:#f7f3eb;--paper:#fffdf8;--ink:#29352b;--muted:#758071;--green:#55765b;--green2:#e4ecdf;--line:#e7e1d6;--gold:#c89e55;--shadow:0 8px 26px #3a42200d}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    header{padding:22px 18px 16px;background:linear-gradient(135deg,#e7eddf,#f7f0e2);border-bottom:1px solid var(--line)}
+    .top{max-width:980px;margin:auto}.brand{font-family:Georgia,serif;font-size:28px;font-weight:700;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+    nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    nav button,.chip,.action{border:0;border-radius:999px;padding:10px 14px;background:#f0eee7;color:var(--ink);font-weight:600;white-space:nowrap}
+    nav button.active,.chip.active{background:var(--green);color:white}
+    main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
+    .tools{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 16px}
+    input,select{border:1px solid var(--line);border-radius:13px;padding:12px 13px;background:var(--paper);color:var(--ink);font:inherit;min-width:0}
+    input.search{flex:1;min-width:180px}
+    .chips{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:var(--shadow)}
+    .photo{height:142px;background:linear-gradient(135deg,#dce7d4,#f2dfbd);display:flex;align-items:center;justify-content:center;font-size:46px;color:#61745b}
+    .photo img{width:100%;height:100%;object-fit:cover}
+    .pad{padding:14px}.card h3{margin:0 0 7px;font:700 19px/1.2 Georgia,serif}
+    .muted{color:var(--muted);font-size:13px}.stats{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:10px 0}
+    .tag{display:inline-block;background:var(--green2);color:#47624a;border-radius:30px;padding:4px 8px;font-size:11px;font-weight:700}
+    .actions{display:flex;gap:8px;margin-top:12px}.action{background:var(--green2);color:#36543b;flex:1}.action.primary{background:var(--green);color:white}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin:10px 0}
+    .panel h2{font:700 24px Georgia,serif;margin:0 0 10px}.detail-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+    ul,ol{padding-left:22px}.ingredient{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:8px 0}
+    .nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.nutrition div{background:#f4f2eb;border-radius:12px;padding:10px;text-align:center}.nutrition b{display:block;font-size:18px}.nutrition small{color:var(--muted)}
+    .empty{text-align:center;padding:35px 12px;color:var(--muted)}.notice{background:#fff3d9;border:1px solid #f0dfb8;padding:12px;border-radius:12px;color:#70572a;font-size:13px;margin:12px 0}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1}
+    .check{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--line)}.check.done span{text-decoration:line-through;color:var(--muted)}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+    @media(max-width:520px){.brand{font-size:25px}.nutrition{grid-template-columns:repeat(2,1fr)}main{padding-top:13px}.photo{height:130px}}
+  </style>
 </head>
 <body>
-<header><div class="brand">Моя домашняя кухня</div><div class="sub">Домашние рецепты • кето • вкусные идеи каждый день</div></header>
+<header><div class="top"><div class="brand">Моя домашняя кухня</div><div class="sub">Домашние рецепты • кето • вкусные идеи каждый день</div></div></header>
 <nav id="tabs">
-<button class="active" data-tab="recipes">Рецепты</button><button data-tab="keto">Кето</button>
-<button data-tab="favorites">Избранное</button><button data-tab="shopping">Покупки</button>
-<button data-tab="import">Импорт</button><button data-tab="account">Аккаунт</button>
+  <button class="active" data-tab="recipes">Рецепты</button>
+  <button data-tab="keto">Кето</button>
+  <button data-tab="favorites">Избранное</button>
+  <button data-tab="shopping">Покупки</button>
+  <button data-tab="import">Импорт</button>
+  <button data-tab="account">Аккаунт</button>
 </nav>
-<main id="app"><div class="empty">Запуск приложения…</div></main>
+<main id="app"><div class="empty">Загружаю рецепты…</div></main>
+<footer>Моя домашняя кухня · Версия 1.0</footer>
 <script type="module">
-const app=document.querySelector('#app');
-const SUPABASE_URL='https://lzygxssexepfdcsafhjd.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6ERYSD0SEdeC7R8zvFp8IA_GWO6v5U7';
-let supabase,recipes=[],tab='recipes',selected=null,query='';
-let favorites=new Set(JSON.parse(localStorage.getItem('mdk_favorites')||'[]'));
-let shopping=JSON.parse(localStorage.getItem('mdk_shopping')||'[]');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const name=r=>r.title_ru||r.title||'Рецепт';
-const net=r=>Math.max(0,Number(r.net_carbs_g??(Number(r.carbs_g||0)-Number(r.fiber_g||0))).toFixed(1));
-const photo=r=>r.image_url||r.photo_url||r.cover_image||'';
-function showError(title,message){app.innerHTML=`<section class="panel"><h2>${esc(title)}</h2><p>${esc(message)}</p><div class="notice">Проверь интернет-соединение. Если ошибка повторится, пришли её текст — по нему можно определить причину.</div><button class="primary" id="retry">Повторить загрузку</button></section>`;document.querySelector('#retry').onclick=loadRecipes;}
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://lzygxssexepfdcsafhjd.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6ERYSD0SEdeC7R8zvFp8IA_GWO6v5U7';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const app = document.querySelector('#app');
+let recipes = [], currentTab = 'recipes', searchText = '', selected = null;
+let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'));
+let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
+let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
+let currentUser = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const title = r => r.title_ru || r.title || 'Рецепт';
+const net = r => Math.max(0, Number(r.net_carbs_g ?? (Number(r.carbs_g||0)-Number(r.fiber_g||0))).toFixed(1));
+const photo = r => r.image_url || r.photo_url || r.cover_image || '';
+const saveFav = () => localStorage.setItem('mdk_favorites', JSON.stringify([...favorites]));
+const saveShop = () => localStorage.setItem('mdk_shopping', JSON.stringify(shopping));
+
 async function loadRecipes(){
- app.innerHTML='<div class="empty">Загружаю рецепты из базы данных…</div>';
- try{
-  if(!supabase)throw new Error('Не удалось подключить библиотеку базы данных.');
-  const result=await Promise.race([
-   supabase.from('recipes').select('*, recipe_ingredients(*)').eq('is_public',true).order('title_ru'),
-   new Promise((_,reject)=>setTimeout(()=>reject(new Error('База данных не ответила за 15 секунд. Проверь интернет или попробуй позже.')),15000))
-  ]);
-  if(result.error)throw result.error;
-  recipes=result.data||[];render();
- }catch(e){showError('Не удалось загрузить рецепты',e?.message||String(e));}
+  app.innerHTML = '<div class="empty">Загружаю рецепты из Supabase…</div>';
+  const {data,error} = await supabase.from('recipes').select('*, recipe_ingredients(*)').eq('is_public',true).order('title_ru');
+  if(error){
+    app.innerHTML = `<div class="panel"><h2>Не удалось загрузить рецепты</h2><p>${esc(error.message)}</p><div class="notice">Проверь, что для таблиц recipes и recipe_ingredients включён публичный доступ на чтение (SELECT policy). В архиве есть SQL для настройки.</div><button class="action primary" id="retry">Повторить</button></div>`;
+    document.querySelector('#retry').onclick = loadRecipes; return;
+  }
+  recipes = data || [];
+  render();
 }
-function setTab(t){tab=t;selected=null;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render();}
-function card(r){return `<article class="card"><div class="photo">${photo(r)?`<img src="${esc(photo(r))}" alt="">`:'🍲'}</div><div class="pad">${r.is_keto?'<span class="tag">КЕТО</span>':''}<h3>${esc(name(r))}</h3><div class="muted">${esc(r.description_ru||'')}</div><div class="stats">⏱ ${Number(r.prep_minutes||0)} мин · 🔥 ${Number(r.calories||0)} ккал · 🥑 ${net(r)} г чистых углеводов</div><div class="actions"><button class="primary" data-open="${esc(r.id)}">Открыть</button><button data-fav="${esc(r.id)}">${favorites.has(r.id)?'♥':'♡'}</button></div></div></article>`;}
+function tabs(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));
+}
+function card(r){
+  const img = photo(r);
+  const ingredients = r.recipe_ingredients || [];
+  return `<article class="card">
+    <div class="photo">${img?`<img src="${esc(img)}" alt="${esc(title(r))}" loading="lazy">`:'🍲'}</div>
+    <div class="pad">
+      ${r.is_keto?'<span class="tag">КЕТО · до 20 г чистых углеводов</span>':''}
+      <h3>${esc(title(r))}</h3>
+      <div class="muted">${esc(r.description_ru || '')}</div>
+      <div class="stats"><span>⏱ ${Number(r.prep_minutes||0)} мин</span><span>🔥 ${Number(r.calories||0)} ккал</span><span>🥑 ${net(r)} г чистых углеводов</span></div>
+      <div class="actions"><button class="action primary" data-open="${r.id}">Открыть</button><button class="action" data-fav="${r.id}">${favorites.has(r.id)?'♥':'♡'}</button></div>
+    </div></article>`;
+}
 function render(){
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(selected){detail(selected);return;}
- if(tab==='shopping'){shoppingPage();return;}
- if(tab==='account'){accountPage();return;}
- if(tab==='import'){app.innerHTML='<section class="panel"><h2>Импорт рецепта</h2><p>Вставь ссылку и текст рецепта. Автоматическое чтение закрытых публикаций соцсетей не гарантируется.</p><input id="url" placeholder="Ссылка на публикацию" style="width:100%"><input id="ititle" placeholder="Название рецепта" style="width:100%;margin-top:8px"><textarea id="itext" placeholder="Ингредиенты и приготовление" rows="5" style="width:100%;margin-top:8px"></textarea><div class="notice">На этой версии импорт сохраняет данные локально на устройстве как черновик.</div><button class="primary" id="saveDraft">Сохранить черновик</button><div id="drafts"></div></section>';const drafts=JSON.parse(localStorage.getItem('mdk_drafts')||'[]');document.querySelector('#drafts').innerHTML=drafts.map(d=>`<p><b>${esc(d.title)}</b><br><span class="muted">${esc(d.url)}</span></p>`).join('');document.querySelector('#saveDraft').onclick=()=>{const d=JSON.parse(localStorage.getItem('mdk_drafts')||'[]');const url=document.querySelector('#url').value.trim(),title=document.querySelector('#ititle').value.trim(),text=document.querySelector('#itext').value.trim();if(!url||(!title&&!text)){alert('Добавь ссылку и название или текст рецепта.');return;}d.unshift({url,title:title||'Рецепт без названия',text});localStorage.setItem('mdk_drafts',JSON.stringify(d));render();};return;}
- let list=recipes.filter(r=>tab==='keto'?r.is_keto&&net(r)<=20:tab==='favorites'?favorites.has(r.id):true);
- if(query)list=list.filter(r=>[r.title_ru,r.description_ru,r.category].join(' ').toLowerCase().includes(query.toLowerCase()));
- app.innerHTML=`<div class="tools"><input class="search" id="search" placeholder="Найти блюдо…" value="${esc(query)}"><span class="tag">${list.length} рецептов</span></div>${tab==='keto'?'<div class="notice">Кето-каталог: до 20 г чистых углеводов на порцию.</div>':''}<section class="grid">${list.length?list.map(card).join(''):'<div class="empty">Пока здесь нет рецептов.</div>'}</section>`;
- document.querySelector('#search').oninput=e=>{query=e.target.value;render();const x=document.querySelector('#search');x.focus();x.setSelectionRange(query.length,query.length);};
- app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{selected=recipes.find(r=>String(r.id)===b.dataset.open);render();});
- app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem('mdk_favorites',JSON.stringify([...favorites]));render();});
+  tabs();
+  if(selected){renderDetail(selected);return;}
+  if(currentTab==='shopping'){renderShopping();return;}
+  if(currentTab==='import'){renderImport();return;}
+  if(currentTab==='account'){renderAccount();return;}
+  let list = recipes.filter(r => currentTab==='keto' ? r.is_keto && net(r)<=20 : currentTab==='favorites' ? favorites.has(r.id) : true);
+  if(searchText) list=list.filter(r=>[r.title_ru,r.description_ru,r.category].join(' ').toLowerCase().includes(searchText.toLowerCase()));
+  app.innerHTML = `<div class="tools"><input class="search" id="search" placeholder="Найти блюдо или ингредиент…" value="${esc(searchText)}"><span class="tag">${list.length} рецептов</span></div>
+    ${currentTab==='keto'?'<div class="notice">Кето-каталог: не более 20 г чистых углеводов на порцию. Чистые углеводы рассчитаны как общие углеводы минус клетчатка.</div>':''}
+    <section class="grid">${list.length?list.map(card).join(''):'<div class="empty">Пока здесь нет рецептов.</div>'}</section>`;
+  document.querySelector('#search').oninput=e=>{searchText=e.target.value;const p=e.target.selectionStart;render();const el=document.querySelector('#search');el.focus();el.setSelectionRange(p,p);};
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{selected=recipes.find(r=>String(r.id)===b.dataset.open);render();});
+  app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);saveFav();render();});
 }
-function detail(r){const ing=r.recipe_ingredients||[];app.innerHTML=`<section class="panel"><button id="back">← Назад</button><h2>${esc(name(r))}</h2><div class="photo">${photo(r)?`<img src="${esc(photo(r))}">`:'🍲'}</div><div class="nutrition"><div><b>${Number(r.calories||0)}</b><small>ккал</small></div><div><b>${Number(r.protein_g||0)} г</b><small>белки</small></div><div><b>${Number(r.fat_g||0)} г</b><small>жиры</small></div><div><b>${net(r)} г</b><small>чистые углеводы</small></div></div><h3>Ингредиенты</h3>${ing.map(i=>`<div class="ingredient"><span>${esc(i.name_ru||i.name||'Ингредиент')}</span><b>${esc(i.amount||'')} ${esc(i.unit||'')}</b></div>`).join('')}<h3>Приготовление</h3><p>${esc(r.instructions_ru||'Инструкция пока не добавлена.')}</p><button class="primary" id="addShop">Добавить ингредиенты в покупки</button></section>`;document.querySelector('#back').onclick=()=>{selected=null;render();};document.querySelector('#addShop').onclick=()=>{ing.forEach(i=>shopping.push({name:i.name_ru||i.name,amount:i.amount,unit:i.unit,done:false}));localStorage.setItem('mdk_shopping',JSON.stringify(shopping));alert('Добавлено в список покупок.');};}
-function shoppingPage(){app.innerHTML=`<section class="panel"><h2>Список покупок</h2><div class="actions"><input id="newItem" placeholder="Добавить продукт"><button class="primary" id="addItem">Добавить</button></div>${shopping.map((x,i)=>`<div class="ingredient"><span>${esc(x.name)} ${esc(x.amount||'')} ${esc(x.unit||'')}</span><button data-del="${i}">Удалить</button></div>`).join('')||'<div class="empty">Список пока пуст.</div>'}</section>`;document.querySelector('#addItem').onclick=()=>{const v=document.querySelector('#newItem').value.trim();if(v){shopping.push({name:v});localStorage.setItem('mdk_shopping',JSON.stringify(shopping));shoppingPage();}};app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{shopping.splice(+b.dataset.del,1);localStorage.setItem('mdk_shopping',JSON.stringify(shopping));shoppingPage();});}
-async function accountPage(){try{const {data:{user}}=await supabase.auth.getUser();app.innerHTML=`<section class="panel"><h2>Аккаунт</h2>${user?`<p>Вход выполнен: ${esc(user.email)}</p><button id="out">Выйти</button>`:'<p>Вход в аккаунт Supabase</p><input id="email" type="email" placeholder="Электронная почта" style="width:100%"><input id="password" type="password" placeholder="Пароль" style="width:100%;margin-top:8px"><div class="actions"><button class="primary" id="in">Войти</button><button id="up">Регистрация</button></div>'}<div class="notice">Пароль вводи только здесь, не отправляй его в чат.</div></section>`;if(user){document.querySelector('#out').onclick=async()=>{await supabase.auth.signOut();accountPage();};return;}const creds=()=>({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value});document.querySelector('#in').onclick=async()=>{const {error}=await supabase.auth.signInWithPassword(creds());if(error)alert(error.message);else accountPage();};document.querySelector('#up').onclick=async()=>{const {error}=await supabase.auth.signUp(creds());alert(error?.message||'Проверь почту для подтверждения регистрации.');};}catch(e){showError('Аккаунт недоступен',e.message||String(e));}}
-document.querySelector('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab);});
-try{
- const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
- supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
- await loadRecipes();
-}catch(e){showError('Не удалось запустить приложение',e?.message||String(e));}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+function renderDetail(r){
+  const ingredients=r.recipe_ingredients||[];
+  app.innerHTML=`<button class="action" id="back">← Назад к рецептам</button><div class="panel">
+  <div class="photo" style="border-radius:14px;margin-bottom:14px">${photo(r)?`<img src="${esc(photo(r))}" alt="">`:'🍲'}</div>
+  <div class="detail-head"><div><span class="tag">${r.is_keto?'КЕТО':'РЕЦЕПТ'}</span><h2>${esc(title(r))}</h2><div class="muted">${esc(r.description_ru||'')}</div></div><button class="action" id="fav">${favorites.has(r.id)?'♥':'♡'}</button></div>
+  <div class="stats"><span>⏱ ${Number(r.prep_minutes||0)} мин</span><span>Порций: ${Number(r.servings||2)}</span></div>
+  <div class="nutrition">
+   <div><b>${Number(r.calories||0)}</b><small>ккал</small></div><div><b>${Number(r.protein_g||0)} г</b><small>белки</small></div><div><b>${Number(r.fat_g||0)} г</b><small>жиры</small></div><div><b>${net(r)} г</b><small>чистые углеводы</small></div>
+  </div>
+  <h3>Ингредиенты</h3>${ingredients.length?ingredients.map(i=>`<div class="ingredient"><span>${esc(i.name_ru||i.name||'Ингредиент')}</span><b>${esc(i.amount??'')} ${esc(i.unit||'')}</b></div>`).join(''):'<p class="muted">Ингредиенты пока не добавлены.</p>'}
+  <h3>Приготовление</h3><p>${esc(r.instructions_ru||'Инструкция пока не добавлена.')}</p>
+  <button class="action primary" id="addshop">Добавить ингредиенты в список покупок</button>
+  </div>`;
+  document.querySelector('#back').onclick=()=>{selected=null;render();};
+  document.querySelector('#fav').onclick=()=>{favorites.has(r.id)?favorites.delete(r.id):favorites.add(r.id);saveFav();renderDetail(r);};
+  document.querySelector('#addshop').onclick=()=>{ingredients.forEach(i=>shopping.push({name:i.name_ru||i.name||'Ингредиент',amount:i.amount||'',unit:i.unit||'',done:false}));saveShop();alert('Ингредиенты добавлены в список покупок.');};
+}
+async function renderAccount(){
+  const {data:{user}}=await supabase.auth.getUser();
+  app.innerHTML=`<div class="panel"><h2>Аккаунт</h2>
+    ${user?`<p>Вход выполнен: <b>${esc(user.email||'')}</b></p><button class="action primary" id="signout">Выйти</button>`:
+    `<p class="muted">Создай аккаунт, чтобы сохранять импортированные рецепты в своей базе данных.</p>
+    <input id="email" type="email" placeholder="Электронная почта" style="width:100%;margin:6px 0">
+    <input id="password" type="password" placeholder="Пароль (не менее 6 символов)" style="width:100%;margin:6px 0">
+    <div class="actions"><button class="action primary" id="signup">Регистрация</button><button class="action" id="signin">Войти</button></div>`}
+    <div class="notice">Регистрация может потребовать подтверждения почты. Не отправляй пароль в чат — вводи его только в этом приложении.</div>
+  </div>`;
+  if(user){document.querySelector('#signout').onclick=async()=>{await supabase.auth.signOut();renderAccount();};return;}
+  const creds=()=>({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value});
+  document.querySelector('#signup').onclick=async()=>{const c=creds();const {error}=await supabase.auth.signUp(c);alert(error?error.message:'Проверь почту для подтверждения регистрации, если подтверждение включено.');};
+  document.querySelector('#signin').onclick=async()=>{const c=creds();const {error}=await supabase.auth.signInWithPassword(c);if(error)alert(error.message);else{alert('Вход выполнен.');renderAccount();}};
+}
+async function loadImportDrafts(){
+  const {data:{user}} = await supabase.auth.getUser();
+  if(!user){importDrafts=[];return;}
+  const {data,error}=await supabase.from('recipe_import_drafts').select('*').order('created_at',{ascending:false});
+  if(!error) importDrafts=data||[];
+}
+async function renderImport(){
+  await loadImportDrafts();
+  app.innerHTML=`<div class="panel">
+    <h2>Добавить рецепт по ссылке</h2>
+    <p class="muted">Вставь ссылку на публикацию из Facebook, Instagram, TikTok, YouTube или Pinterest. Затем добавь текст рецепта или расшифровку видео, если публикация не открывается автоматически.</p>
+    <label class="muted">Ссылка на публикацию</label>
+    <input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
+    <label class="muted">Платформа</label>
+    <select id="platform" style="width:100%;margin:6px 0 12px">
+      <option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option>
+    </select>
+    <label class="muted">Название рецепта (если известно)</label>
+    <input id="importtitle" placeholder="Например, курица в сливочном соусе" style="width:100%;margin:6px 0 12px">
+    <label class="muted">Текст публикации, ингредиенты или расшифровка видео</label>
+    <textarea id="importtext" rows="6" placeholder="Вставь сюда описание, список ингредиентов и шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
+    <div class="notice">Некоторые соцсети закрывают публикации от автоматического чтения. Если ссылка приватная или требует входа, скопируй текст рецепта сюда или добавь расшифровку видео. Импорт сохранит источник и твой текст как черновик.</div>
+    <button class="action primary" id="makeimport" style="width:100%">Сохранить черновик рецепта</button>
+  </div>
+  <div class="panel"><h2>Мои импортированные черновики</h2>
+    ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.title||'Рецепт без названия')}</b><div class="muted">${esc(d.platform)} · ${esc(d.source_url)}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся рецепты, добавленные по ссылкам.</div>'}
+  </div>`;
+  document.querySelector('#makeimport').onclick=()=>{
+    const url=document.querySelector('#sourceurl').value.trim();
+    const platform=document.querySelector('#platform').value;
+    const title=document.querySelector('#importtitle').value.trim();
+    const txt=document.querySelector('#importtext').value.trim();
+    if(!url){alert('Вставь ссылку на публикацию.');return;}
+    try{new URL(url);}catch{alert('Проверь ссылку. Она должна начинаться с https:// или http://');return;}
+    if(!txt && !title){alert('Добавь хотя бы название или текст рецепта.');return;}
+    const {data:{user}} = await supabase.auth.getUser();
+    if(!user){alert('Сначала создай аккаунт или войди во вкладке «Аккаунт», чтобы черновик сохранялся в твоей базе.');return;}
+    const {error} = await supabase.from('recipe_import_drafts').insert({
+      user_id:user.id, source_url:url, platform, title:title || null, raw_text:txt || null, status:'pending'
+    });
+    if(error){alert('Не удалось сохранить черновик: '+error.message);return;}
+    await loadImportDrafts();
+    renderImport();
+    alert('Черновик сохранён в Supabase!');
+  };
+  app.querySelectorAll('[data-importdel]').forEach(b=>b.onclick=()=>{
+    const draft=importDrafts[Number(b.dataset.importdel)];
+    const {error}=await supabase.from('recipe_import_drafts').delete().eq('id',draft.id);
+    if(error){alert(error.message);return;}
+    await renderImport();
+  });
+}
+function renderShopping(){
+  app.innerHTML=`<div class="panel"><h2>Список покупок</h2><div class="row"><input id="newitem" placeholder="Добавить продукт"><button class="action primary" id="additem">Добавить</button></div>
+  ${shopping.length?shopping.map((x,i)=>`<label class="check ${x.done?'done':''}"><input type="checkbox" data-check="${i}" ${x.done?'checked':''}><span>${esc(x.name)} ${esc(x.amount)} ${esc(x.unit)}</span><button class="action" data-del="${i}">Удалить</button></label>`).join(''):'<div class="empty">Список пока пуст. Открой рецепт и добавь ингредиенты.</div>'}
+  <div class="actions"><button class="action" id="copy">Копировать список</button><button class="action" id="clear">Очистить</button></div></div>`;
+  document.querySelector('#additem').onclick=()=>{const v=document.querySelector('#newitem').value.trim();if(v){shopping.push({name:v,done:false});saveShop();renderShopping();}};
+  app.querySelectorAll('[data-check]').forEach(e=>e.onchange=()=>{shopping[+e.dataset.check].done=e.checked;saveShop();renderShopping();});
+  app.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{shopping.splice(+e.dataset.del,1);saveShop();renderShopping();});
+  document.querySelector('#clear').onclick=()=>{if(confirm('Очистить весь список покупок?')){shopping=[];saveShop();renderShopping();}};
+  document.querySelector('#copy').onclick=async()=>{const t=shopping.map(x=>`${x.done?'✓':'□'} ${x.name} ${x.amount||''} ${x.unit||''}`).join('\n');try{await navigator.clipboard.writeText(t);alert('Список скопирован');}catch{alert(t||'Список пуст');}};
+}
+document.querySelector('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;currentTab=b.dataset.tab;selected=null;render();});
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+loadRecipes();
 </script>
 </body></html>
