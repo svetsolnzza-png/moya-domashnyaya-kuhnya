@@ -65,14 +65,27 @@ let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'
 let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
 let currentUser = null;
+const signedPhotos = new Map();
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const title = r => r.title_ru || r.title || 'Рецепт';
 const net = r => Math.max(0, Number(r.net_carbs_g ?? (Number(r.carbs_g||0)-Number(r.fiber_g||0))).toFixed(1));
-const photo = r => r.image_url || r.photo_url || r.cover_image || '';
+const photo = r => signedPhotos.get(String(r.id)) || r.image_url || r.photo_url || r.cover_image || '';
 const saveFav = () => localStorage.setItem('mdk_favorites', JSON.stringify([...favorites]));
 const saveShop = () => localStorage.setItem('mdk_shopping', JSON.stringify(shopping));
 
+async function resolveRecipePhotos(rows){
+  signedPhotos.clear();
+  await Promise.all((rows||[]).map(async r=>{
+    const direct=r.image_url||r.photo_url||r.cover_image;
+    if(direct){signedPhotos.set(String(r.id),direct);return;}
+    const path=String(r.image_path||'').trim();
+    if(!path)return;
+    const clean=path.replace(/^\\/?recipe-photos\\//,'').replace(/^\\/+/, '');
+    const {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(clean,3600);
+    if(!error&&data?.signedUrl)signedPhotos.set(String(r.id),data.signedUrl);
+  }));
+}
 async function loadRecipes(){
   app.innerHTML = '<div class="empty">Загружаю рецепты из Supabase…</div>';
   const {data,error} = await supabase.from('recipes').select('*, recipe_ingredients(*)').eq('is_public',true).order('title_ru');
@@ -81,6 +94,7 @@ async function loadRecipes(){
     document.querySelector('#retry').onclick = loadRecipes; return;
   }
   recipes = data || [];
+  await resolveRecipePhotos(recipes);
   render();
 }
 function tabs(){
@@ -173,7 +187,7 @@ async function renderImport(){
   <div class="panel"><h2>Мои импортированные черновики</h2>
     ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.title||'Рецепт без названия')}</b><div class="muted">${esc(d.platform)} · ${esc(d.source_url)}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся рецепты, добавленные по ссылкам.</div>'}
   </div>`;
-  document.querySelector('#makeimport').onclick=()=>{
+  document.querySelector('#makeimport').onclick=async()=>{
     const url=document.querySelector('#sourceurl').value.trim();
     const platform=document.querySelector('#platform').value;
     const title=document.querySelector('#importtitle').value.trim();
@@ -191,7 +205,7 @@ async function renderImport(){
     renderImport();
     alert('Черновик сохранён в Supabase!');
   };
-  app.querySelectorAll('[data-importdel]').forEach(b=>b.onclick=()=>{
+  app.querySelectorAll('[data-importdel]').forEach(b=>b.onclick=async()=>{
     const draft=importDrafts[Number(b.dataset.importdel)];
     const {error}=await supabase.from('recipe_import_drafts').delete().eq('id',draft.id);
     if(error){alert(error.message);return;}
