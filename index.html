@@ -77,25 +77,39 @@ const saveShop = () => localStorage.setItem('mdk_shopping', JSON.stringify(shopp
 async function resolveRecipePhotos(rows){
   signedPhotos.clear();
   await Promise.all((rows||[]).map(async r=>{
-    const direct=r.image_url||r.photo_url||r.cover_image;
-    if(direct){signedPhotos.set(String(r.id),direct);return;}
-    const path=String(r.image_path||'').trim();
-    if(!path)return;
-    const clean=path.replace(/^\\/?recipe-photos\\//,'').replace(/^\\/+/, '');
-    const {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(clean,3600);
-    if(!error&&data?.signedUrl)signedPhotos.set(String(r.id),data.signedUrl);
+    try {
+      const direct=r.image_url||r.photo_url||r.cover_image;
+      if(direct){signedPhotos.set(String(r.id),direct);return;}
+      const path=String(r.image_path||'').trim();
+      if(!path)return;
+      const clean=path.replace(/^\\/?recipe-photos\\//,'').replace(/^\\/+/, '');
+      const {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(clean,3600);
+      if(!error&&data?.signedUrl)signedPhotos.set(String(r.id),data.signedUrl);
+    } catch (photoError) {
+      console.warn('Не удалось загрузить фото рецепта', r.id, photoError);
+    }
   }));
+}
+function showLoadError(message){
+  app.innerHTML = `<div class="panel"><h2>Не удалось загрузить рецепты</h2><p>${esc(message)}</p><div class="notice">Проверь подключение к интернету и доступ Supabase к таблицам recipes и recipe_ingredients. Если ошибка повторится, проверь настройки RLS (SELECT policy).</div><button class="action primary" id="retry">Повторить</button></div>`;
+  document.querySelector('#retry').onclick = loadRecipes;
 }
 async function loadRecipes(){
   app.innerHTML = '<div class="empty">Загружаю рецепты из Supabase…</div>';
-  const {data,error} = await supabase.from('recipes').select('*, recipe_ingredients(*)').eq('is_public',true).order('title_ru');
-  if(error){
-    app.innerHTML = `<div class="panel"><h2>Не удалось загрузить рецепты</h2><p>${esc(error.message)}</p><div class="notice">Проверь, что для таблиц recipes и recipe_ingredients включён публичный доступ на чтение (SELECT policy). В архиве есть SQL для настройки.</div><button class="action primary" id="retry">Повторить</button></div>`;
-    document.querySelector('#retry').onclick = loadRecipes; return;
+  try {
+    const query = supabase.from('recipes').select('*, recipe_ingredients(*)').eq('is_public',true).order('title_ru');
+    const result = await Promise.race([
+      query,
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase не ответил за 15 секунд. Проверь подключение и доступ к базе данных.')),15000))
+    ]);
+    if(result.error){showLoadError(result.error.message);return;}
+    recipes = result.data || [];
+    render();
+    resolveRecipePhotos(recipes).then(()=>render()).catch(photoError=>console.warn('Ошибка загрузки фотографий:',photoError));
+  } catch (error) {
+    console.error('Ошибка загрузки рецептов:',error);
+    showLoadError(error?.message || 'Неизвестная ошибка при обращении к Supabase.');
   }
-  recipes = data || [];
-  await resolveRecipePhotos(recipes);
-  render();
 }
 function tabs(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));
