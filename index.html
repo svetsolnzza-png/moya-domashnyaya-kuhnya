@@ -252,7 +252,12 @@ async function renderAccount(){
   const {data:{user}}=await supabase.auth.getUser();
   const recovery=window.location.hash.includes('type=recovery');
   if(recovery){
-    app.innerHTML=`<div class="panel"><h2>Новый пароль</h2><p class="muted">Введи новый пароль для своего аккаунта.</p><input id="newpassword" type="password" autocomplete="new-password" placeholder="Новый пароль (не менее 6 символов)" style="width:100%;margin:8px 0"><button type="button" class="action primary" id="savepassword">Сохранить пароль</button><div id="authstatus" class="notice" style="display:none;margin-top:12px"></div></div>`;
+    app.innerHTML=`<div class="panel"><h2>Новый пароль</h2><p class="muted">Введи новый пароль для своего аккаунта.</p><input id="newpassword" type="password" autocomplete="new-password" placeholder="Новый пароль (не менее 6 символов)" style="width:100%;margin:8px 0"><button type="button" class="action" id="toggle-newpassword" style="margin:4px 0 10px">Показать пароль</button><button type="button" class="action primary" id="savepassword">Сохранить пароль</button><div id="authstatus" class="notice" style="display:none;margin-top:12px"></div></div>`;
+    document.querySelector('#toggle-newpassword').onclick=()=>{
+      const field=document.querySelector('#newpassword'),visible=field.type==='text';
+      field.type=visible?'password':'text';
+      document.querySelector('#toggle-newpassword').textContent=visible?'Показать пароль':'Скрыть пароль';
+    };
     document.querySelector('#savepassword').onclick=async()=>{
       const value=document.querySelector('#newpassword').value;
       const status=document.querySelector('#authstatus');
@@ -271,6 +276,7 @@ async function renderAccount(){
     `<p class="muted">Войди или создай аккаунт, чтобы добавлять рецепты в общую библиотеку.</p>
     <input id="email" type="email" autocomplete="email" placeholder="Электронная почта" style="width:100%;margin:6px 0">
     <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" style="width:100%;margin:6px 0">
+    <button type="button" class="action" id="togglepassword" style="margin:4px 0 10px">Показать пароль</button>
     <div class="actions"><button type="button" class="action primary" id="signup">Регистрация</button><button type="button" class="action" id="signin">Войти</button></div>
     <button type="button" class="action" id="forgot" style="width:100%;margin-top:10px">Забыли пароль?</button>
     <div id="authstatus" class="notice" style="display:none;margin-top:12px"></div>`}
@@ -283,6 +289,11 @@ async function renderAccount(){
     return;
   }
   const email=document.querySelector('#email'),password=document.querySelector('#password'),status=document.querySelector('#authstatus');
+  document.querySelector('#togglepassword').onclick=()=>{
+    const visible=password.type==='text';
+    password.type=visible?'password':'text';
+    document.querySelector('#togglepassword').textContent=visible?'Показать пароль':'Скрыть пароль';
+  };
   const creds=()=>({email:email.value.trim(),password:password.value});
   const show=message=>{status.style.display='block';status.textContent=message;};
   document.querySelector('#signin').onclick=async()=>{
