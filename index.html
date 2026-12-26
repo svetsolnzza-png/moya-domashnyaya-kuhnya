@@ -479,10 +479,10 @@ async function renderImport(){
       item.amount=Number(document.querySelector('[data-amount="'+i+'"]').value);
       item.unit=document.querySelector('[data-unit="'+i+'"]').value;
     });
+    const hasNutrition=!!draft.nutrition&&draft.ingredients.every(x=>x.match&&['г','кг'].includes(x.unit));
     if(!draft.title||!draft.ingredients.length){alert('Добавь название и ингредиенты.');return;}
     if(!draft.instructions){alert('Добавь способ приготовления.');return;}
     if(draft.isKeto&&(!hasNutrition||Math.max(0,draft.nutrition.carbs-draft.nutrition.fiber)>20)){alert('Для кето-каталога сначала рассчитай КБЖУ всех ингредиентов и проверь, что чистых углеводов не более 20 г на порцию.');return;}
-    const hasNutrition=!!draft.nutrition&&draft.ingredients.every(x=>x.match&&['г','кг'].includes(x.unit));
     const btn=document.querySelector('#saveresult');btn.disabled=true;btn.textContent='Публикую…';
     try{
       const n=hasNutrition?draft.nutrition:null;
