@@ -197,7 +197,7 @@ function card(r){
   const img = photo(r);
   const ingredients = r.recipe_ingredients || [];
   return `<article class="card">
-    <div class="photo ${img?'':'placeholder'}">${img?`<img src="${esc(img)}" alt="${esc(title(r))}" loading="lazy">`:`<span>${placeholder(r)}</span>`}</div>
+    <div class="photo ${img?'':'placeholder'}">${img?`<img src="${esc(img)}" alt="${esc(title(r))}" loading="lazy" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<span>Фото временно недоступно</span>'">`:`<span>${placeholder(r)}</span>`}</div>
     <div class="pad">
       ${r.is_keto?'<span class="tag">КЕТО · до 20 г чистых углеводов</span>':''}
       <h3>${esc(title(r))}</h3>
@@ -224,7 +224,7 @@ function render(){
 function renderDetail(r){
   const ingredients=r.recipe_ingredients||[];
   app.innerHTML=`<button class="action" id="back">← Назад к рецептам</button><div class="panel">
-  <div class="photo ${photo(r)?'':'placeholder'}" style="border-radius:14px;margin-bottom:14px">${photo(r)?`<img src="${esc(photo(r))}" alt="">`:`<span>${placeholder(r)}</span>`}</div>
+  <div class="photo ${photo(r)?'':'placeholder'}" style="border-radius:14px;margin-bottom:14px">${photo(r)?`<img src="${esc(photo(r))}" alt="" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<span>Фото временно недоступно</span>'">`:`<span>${placeholder(r)}</span>`}</div>
   <div class="detail-head"><div><span class="tag">${r.is_keto?'КЕТО':'РЕЦЕПТ'}</span><h2>${esc(title(r))}</h2><div class="muted">${esc(r.description_ru||'')}</div></div><button class="action" id="fav">${favorites.has(r.id)?'♥':'♡'}</button></div>
   <div class="stats"><span>⏱ ${Number(r.prep_minutes||0)} мин</span><span>Порций: ${Number(r.servings||2)}</span></div>
   <div class="nutrition">
