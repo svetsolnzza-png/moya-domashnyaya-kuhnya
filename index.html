@@ -281,8 +281,8 @@ async function renderImport(){
     </div>
     <div id="importform"></div>
   </div>
-  <div class="panel"><h2>Мои импортированные черновики</h2>
-    ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.title||'Рецепт без названия')}</b><div class="muted">${esc(d.platform)} · ${esc(d.source_url)}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся добавленные рецепты.</div>'}
+  <div class="panel"><h2>Добавленные рецепты</h2>
+    ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.platform||'Рецепт')}</b><div class="muted">${esc(d.source_url||'')}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся добавленные рецепты.</div>'}
   </div>`;
   const form=document.querySelector('#importform');
   function setMode(next){
@@ -290,24 +290,20 @@ async function renderImport(){
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
     if(mode==='link') form.innerHTML=`
       <p class="muted">Вставь ссылку на публикацию или страницу с рецептом.</p>
-      <label class="muted">Ссылка</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
+      <label class="muted">Ссылка на рецепт</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
       <label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select>
-      <label class="muted">Название рецепта</label><input id="importtitle" placeholder="Название (если известно)" style="width:100%;margin:6px 0 12px">
-      <label class="muted">Текст рецепта (если ссылка не открывается)</label><textarea id="importtext" rows="5" placeholder="Ингредиенты и приготовление…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Сохранить черновик</button>`;
+      <button class="action primary" id="saveimport" style="width:100%">Добавить</button>`;
     if(mode==='photo') form.innerHTML=`
-      <p class="muted">Загрузи фото рецепта. Приложение автоматически распознает текст на русском и английском языках. Проверь распознанный текст перед сохранением.</p>
+      <p class="muted">Загрузи фото рецепта. Текст будет распознан автоматически — его можно проверить и исправить.</p>
       <label class="muted">Фотография или скриншот рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px">
       <div id="ocrstatus" class="muted"></div>
-      <label class="muted">Название рецепта</label><input id="importtitle" placeholder="Можно заполнить после распознавания" style="width:100%;margin:6px 0 12px">
-      <label class="muted">Распознанный текст — его можно исправить</label><textarea id="importtext" rows="8" placeholder="Здесь появится текст с фотографии…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Сохранить распознанный рецепт</button>`;
+      <label class="muted">Распознанный текст</label><textarea id="importtext" rows="8" placeholder="Здесь появится распознанный текст…" style="width:100%;margin:6px 0 12px"></textarea>
+      <button class="action primary" id="saveimport" style="width:100%">Добавить</button>`;
     if(mode==='manual') form.innerHTML=`
-      <p class="muted">Заполни рецепт самостоятельно.</p>
-      <label class="muted">Название</label><input id="importtitle" placeholder="Название рецепта" style="width:100%;margin:6px 0 12px">
+      <p class="muted">Заполни ингредиенты и приготовление.</p>
       <label class="muted">Ингредиенты и количество</label><textarea id="importingredients" rows="5" placeholder="Например: курица — 500 г&#10;сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea>
-      <label class="muted">Приготовление</label><textarea id="importsteps" rows="5" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Сохранить рецепт</button>`;
+      <label class="muted">Приготовление</label><textarea id="importsteps" rows="5" placeholder="Шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
+      <button class="action primary" id="saveimport" style="width:100%">Добавить</button>`;
     const imageInput=document.querySelector('#recipeimage');
     if(imageInput) imageInput.onchange=async()=>{
       const file=imageInput.files?.[0]; if(!file)return;
@@ -320,24 +316,16 @@ async function renderImport(){
         const result=await worker.recognize(file);
         await worker.terminate();
         textArea.value=(result.data.text||'').trim();
-        status.textContent=textArea.value?'Распознавание завершено. Проверь текст и при необходимости исправь ошибки.':'Текст не найден. Попробуй более чёткое фото.';
-        if(!document.querySelector('#importtitle').value.trim()){
-          const first=textArea.value.split('\n').map(s=>s.trim()).find(s=>s.length>3);
-          if(first) document.querySelector('#importtitle').value=first.slice(0,100);
-        }
+        status.textContent=textArea.value?'Распознавание завершено. Проверь текст.':'Текст не найден. Попробуй более чёткое фото.';
       }catch(error){status.textContent='Не удалось распознать фото: '+(error?.message||String(error));}
     };
     document.querySelector('#saveimport').onclick=async()=>{
-      const title=document.querySelector('#importtitle')?.value.trim()||'';
-      let txt='';
-      let source='', platform='';
+      let txt='',source='',platform='';
       if(mode==='link'){
         source=document.querySelector('#sourceurl').value.trim();
         platform=document.querySelector('#platform').value;
-        txt=document.querySelector('#importtext').value.trim();
-        if(!source){alert('Вставь ссылку на публикацию.');return;}
+        if(!source){alert('Вставь ссылку на рецепт.');return;}
         try{new URL(source);}catch{alert('Проверь ссылку. Она должна начинаться с https:// или http://');return;}
-        if(!txt&&!title){alert('Добавь хотя бы название или текст рецепта.');return;}
       }else if(mode==='photo'){
         txt=document.querySelector('#importtext').value.trim();
         source='photo-ocr://recipe';
@@ -349,14 +337,14 @@ async function renderImport(){
         txt='Ингредиенты:\n'+ingredients+'\n\nПриготовление:\n'+steps;
         source='manual://recipe';
         platform='Вручную';
-        if(!title||(!ingredients&&!steps)){alert('Укажи название и хотя бы ингредиенты или приготовление.');return;}
+        if(!ingredients&&!steps){alert('Добавь ингредиенты или способ приготовления.');return;}
       }
       const {data:{user}}=await supabase.auth.getUser();
-      if(!user){alert('Сначала создай аккаунт или войди во вкладке «Аккаунт», чтобы сохранить рецепт.');return;}
-      const {error}=await supabase.from('recipe_import_drafts').insert({user_id:user.id,source_url:source,platform,title:title||null,raw_text:txt||null,status:'pending'});
-      if(error){alert('Не удалось сохранить черновик: '+error.message);return;}
+      if(!user){alert('Сначала войди во вкладке «Аккаунт», чтобы добавлять рецепты.');return;}
+      const {error}=await supabase.from('recipe_import_drafts').insert({user_id:user.id,source_url:source,platform,title:null,raw_text:txt||null,status:'pending'});
+      if(error){alert('Не удалось добавить рецепт: '+error.message);return;}
       await renderImport();
-      alert('Рецепт сохранён в черновиках.');
+      alert('Рецепт добавлен!');
     };
   }
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
