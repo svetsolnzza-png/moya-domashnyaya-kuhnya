@@ -99,37 +99,51 @@ const saveFav = () => localStorage.setItem('mdk_favorites', JSON.stringify([...f
 const saveShop = () => localStorage.setItem('mdk_shopping', JSON.stringify(shopping));
 
 const fallbackRecipePhotos = [
-  {match:['говяжьи фрикадельки'],file:'01_beef_meatballs_cream_sauce.jpg'},
-  {match:['кабачковая паста','курицей и песто'],file:'02_zucchini_chicken_pesto.jpg'},
-  {match:['пудинг с чиа','чиа и кокосом'],file:'03_chia_coconut_raspberry_pudding.jpg'},
-  {match:['салат с тунцом'],file:'04_tuna_egg_salad.jpg'},
-  {match:['омлет с авокадо'],file:'05_avocado_spinach_omelet.jpg'},
-  {match:['курица в сливочно-грибном'],file:'06_creamy_mushroom_chicken.jpg'},
-  {match:['лосось с брокколи'],file:'07_salmon_broccoli.jpg'},
-  {match:['креветки в чесночном','кето-салат с креветками'],file:'08_garlic_butter_shrimp.jpg'},
-  {match:['кето-чизкейк','чизкейк с малиной'],file:'09_keto_raspberry_cheesecake.jpg'},
-  {match:['кето-пицца из цветной капусты'],file:'10_keto_cauliflower_pizza.jpg'}
+  {match:['говяжьи фрикадельки'],prefix:'01_'},
+  {match:['кабачковая паста','курицей и песто'],prefix:'02_'},
+  {match:['пудинг с чиа','чиа и кокосом'],prefix:'03_'},
+  {match:['салат с тунцом'],prefix:'04_'},
+  {match:['омлет с авокадо'],prefix:'05_'},
+  {match:['курица в сливочно-грибном'],prefix:'06_'},
+  {match:['лосось с брокколи'],prefix:'07_'},
+  {match:['креветки в чесночном','кето-салат с креветками'],prefix:'08_'},
+  {match:['кето-чизкейк','чизкейк с малиной'],prefix:'09_'},
+  {match:['кето-пицца из цветной капусты'],prefix:'10_'}
 ];
-function fallbackPhotoForRecipe(r){
+function fallbackPhotoPrefix(r){
   const name=String(r.title_ru||r.title||'').toLocaleLowerCase('ru');
-  const found=fallbackRecipePhotos.find(item=>item.match.some(part=>name.includes(part)));
-  return found?.file||'';
+  return fallbackRecipePhotos.find(item=>item.match.some(part=>name.includes(part)))?.prefix||'';
 }
 async function resolveRecipePhotos(rows){
   signedPhotos.clear();
+  let storageFiles=[];
+  try {
+    const {data,error}=await supabase.storage.from('recipe-photos').list('',{limit:200});
+    if(error) console.warn('Не удалось получить список файлов recipe-photos',error);
+    else storageFiles=data||[];
+  } catch(e) { console.warn('Ошибка списка фотографий Supabase Storage',e); }
   await Promise.all((rows||[]).map(async r=>{
     try {
       const direct=r.image_url||r.photo_url||r.cover_image;
       if(direct){signedPhotos.set(String(r.id),direct);return;}
-      const storedPath=String(r.image_path||'').trim();
-      const path=storedPath || fallbackPhotoForRecipe(r);
+      const storedPath=String(r.image_path||'').trim().replace(/^\/?recipe-photos\//,'').replace(/^\/+/, '');
+      let path=storedPath;
+      if(!path){
+        const prefix=fallbackPhotoPrefix(r);
+        const file=storageFiles.find(item=>item.name&&item.name.startsWith(prefix));
+        path=file?.name||'';
+      }
       if(!path)return;
-      const clean=path.replace(/^\/?recipe-photos\//,'').replace(/^\/+/, '');
-      const {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(clean,3600);
+      let {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(path,3600);
+      if(error&&storedPath){
+        const prefix=fallbackPhotoPrefix(r);
+        const file=storageFiles.find(item=>item.name&&item.name.startsWith(prefix));
+        if(file?.name)({data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(file.name,3600));
+      }
       if(!error&&data?.signedUrl)signedPhotos.set(String(r.id),data.signedUrl);
-      else console.warn('Не удалось создать ссылку на фото',r.id,clean,error);
+      else console.warn('Не удалось создать ссылку на фото',r.id,path,error);
     } catch (photoError) {
-      console.warn('Не удалось загрузить фото рецепта', r.id, photoError);
+      console.warn('Не удалось загрузить фото рецепта',r.id,photoError);
     }
   }));
 }
