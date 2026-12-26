@@ -271,43 +271,96 @@ async function loadImportDrafts(){
 }
 async function renderImport(){
   await loadImportDrafts();
-  app.innerHTML=`<div class="panel">
-    <h2>Добавить рецепт по ссылке</h2>
-    <p class="muted">Вставь ссылку на публикацию из Facebook, Instagram, TikTok, YouTube или Pinterest. Затем добавь текст рецепта или расшифровку видео, если публикация не открывается автоматически.</p>
-    <label class="muted">Ссылка на публикацию</label>
-    <input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
-    <label class="muted">Платформа</label>
-    <select id="platform" style="width:100%;margin:6px 0 12px">
-      <option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option>
-    </select>
-    <label class="muted">Название рецепта (если известно)</label>
-    <input id="importtitle" placeholder="Например, курица в сливочном соусе" style="width:100%;margin:6px 0 12px">
-    <label class="muted">Текст публикации, ингредиенты или расшифровка видео</label>
-    <textarea id="importtext" rows="6" placeholder="Вставь сюда описание, список ингредиентов и шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
-    <div class="notice">Некоторые соцсети закрывают публикации от автоматического чтения. Если ссылка приватная или требует входа, скопируй текст рецепта сюда или добавь расшифровку видео. Импорт сохранит источник и твой текст как черновик.</div>
-    <button class="action primary" id="makeimport" style="width:100%">Сохранить черновик рецепта</button>
+  let mode='link';
+  app.innerHTML=\`<div class="panel">
+    <h2>Добавить рецепт</h2>
+    <div class="actions" style="flex-wrap:wrap">
+      <button class="action primary" data-mode="link">По ссылке</button>
+      <button class="action" data-mode="photo">С фото</button>
+      <button class="action" data-mode="manual">Вручную</button>
+    </div>
+    <div id="importform"></div>
   </div>
   <div class="panel"><h2>Мои импортированные черновики</h2>
-    ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.title||'Рецепт без названия')}</b><div class="muted">${esc(d.platform)} · ${esc(d.source_url)}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся рецепты, добавленные по ссылкам.</div>'}
-  </div>`;
-  document.querySelector('#makeimport').onclick=async()=>{
-    const url=document.querySelector('#sourceurl').value.trim();
-    const platform=document.querySelector('#platform').value;
-    const title=document.querySelector('#importtitle').value.trim();
-    const txt=document.querySelector('#importtext').value.trim();
-    if(!url){alert('Вставь ссылку на публикацию.');return;}
-    try{new URL(url);}catch{alert('Проверь ссылку. Она должна начинаться с https:// или http://');return;}
-    if(!txt && !title){alert('Добавь хотя бы название или текст рецепта.');return;}
-    const {data:{user}} = await supabase.auth.getUser();
-    if(!user){alert('Сначала создай аккаунт или войди во вкладке «Аккаунт», чтобы черновик сохранялся в твоей базе.');return;}
-    const {error} = await supabase.from('recipe_import_drafts').insert({
-      user_id:user.id, source_url:url, platform, title:title || null, raw_text:txt || null, status:'pending'
-    });
-    if(error){alert('Не удалось сохранить черновик: '+error.message);return;}
-    await loadImportDrafts();
-    renderImport();
-    alert('Черновик сохранён в Supabase!');
-  };
+    \${importDrafts.length?importDrafts.map((d,i)=>\`<div class="ingredient" style="align-items:start"><div><b>\${esc(d.title||'Рецепт без названия')}</b><div class="muted">\${esc(d.platform)} · \${esc(d.source_url)}</div><div class="muted">\${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="\${i}">Удалить</button></div>\`).join(''):'<div class="empty">Здесь появятся добавленные рецепты.</div>'}
+  </div>\`;
+  const form=document.querySelector('#importform');
+  function setMode(next){
+    mode=next;
+    app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
+    if(mode==='link') form.innerHTML=\`
+      <p class="muted">Вставь ссылку на публикацию или страницу с рецептом.</p>
+      <label class="muted">Ссылка</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
+      <label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select>
+      <label class="muted">Название рецепта</label><input id="importtitle" placeholder="Название (если известно)" style="width:100%;margin:6px 0 12px">
+      <label class="muted">Текст рецепта (если ссылка не открывается)</label><textarea id="importtext" rows="5" placeholder="Ингредиенты и приготовление…" style="width:100%;margin:6px 0 12px"></textarea>
+      <button class="action primary" id="saveimport" style="width:100%">Сохранить черновик</button>\`;
+    if(mode==='photo') form.innerHTML=\`
+      <p class="muted">Загрузи фото рецепта. Приложение автоматически распознает текст на русском и английском языках. Проверь распознанный текст перед сохранением.</p>
+      <label class="muted">Фотография или скриншот рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px">
+      <div id="ocrstatus" class="muted"></div>
+      <label class="muted">Название рецепта</label><input id="importtitle" placeholder="Можно заполнить после распознавания" style="width:100%;margin:6px 0 12px">
+      <label class="muted">Распознанный текст — его можно исправить</label><textarea id="importtext" rows="8" placeholder="Здесь появится текст с фотографии…" style="width:100%;margin:6px 0 12px"></textarea>
+      <button class="action primary" id="saveimport" style="width:100%">Сохранить распознанный рецепт</button>\`;
+    if(mode==='manual') form.innerHTML=\`
+      <p class="muted">Заполни рецепт самостоятельно.</p>
+      <label class="muted">Название</label><input id="importtitle" placeholder="Название рецепта" style="width:100%;margin:6px 0 12px">
+      <label class="muted">Ингредиенты и количество</label><textarea id="importingredients" rows="5" placeholder="Например: курица — 500 г&#10;сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea>
+      <label class="muted">Приготовление</label><textarea id="importsteps" rows="5" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
+      <button class="action primary" id="saveimport" style="width:100%">Сохранить рецепт</button>\`;
+    const imageInput=document.querySelector('#recipeimage');
+    if(imageInput) imageInput.onchange=async()=>{
+      const file=imageInput.files?.[0]; if(!file)return;
+      const status=document.querySelector('#ocrstatus'), textArea=document.querySelector('#importtext');
+      if(!file.type.startsWith('image/')){status.textContent='Выбери файл изображения.';return;}
+      status.textContent='Распознаю текст на фото. Это может занять несколько минут…';
+      try{
+        const Tesseract=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
+        const worker=await Tesseract.createWorker('rus+eng');
+        const result=await worker.recognize(file);
+        await worker.terminate();
+        textArea.value=(result.data.text||'').trim();
+        status.textContent=textArea.value?'Распознавание завершено. Проверь текст и при необходимости исправь ошибки.':'Текст не найден. Попробуй более чёткое фото.';
+        if(!document.querySelector('#importtitle').value.trim()){
+          const first=textArea.value.split('\n').map(s=>s.trim()).find(s=>s.length>3);
+          if(first) document.querySelector('#importtitle').value=first.slice(0,100);
+        }
+      }catch(error){status.textContent='Не удалось распознать фото: '+(error?.message||String(error));}
+    };
+    document.querySelector('#saveimport').onclick=async()=>{
+      const title=document.querySelector('#importtitle')?.value.trim()||'';
+      let txt='';
+      let source='', platform='';
+      if(mode==='link'){
+        source=document.querySelector('#sourceurl').value.trim();
+        platform=document.querySelector('#platform').value;
+        txt=document.querySelector('#importtext').value.trim();
+        if(!source){alert('Вставь ссылку на публикацию.');return;}
+        try{new URL(source);}catch{alert('Проверь ссылку. Она должна начинаться с https:// или http://');return;}
+        if(!txt&&!title){alert('Добавь хотя бы название или текст рецепта.');return;}
+      }else if(mode==='photo'){
+        txt=document.querySelector('#importtext').value.trim();
+        source='photo-ocr://recipe';
+        platform='Фото · распознавание OCR';
+        if(!txt){alert('Сначала загрузи фото и распознай текст.');return;}
+      }else{
+        const ingredients=document.querySelector('#importingredients').value.trim();
+        const steps=document.querySelector('#importsteps').value.trim();
+        txt='Ингредиенты:\n'+ingredients+'\n\nПриготовление:\n'+steps;
+        source='manual://recipe';
+        platform='Вручную';
+        if(!title||(!ingredients&&!steps)){alert('Укажи название и хотя бы ингредиенты или приготовление.');return;}
+      }
+      const {data:{user}}=await supabase.auth.getUser();
+      if(!user){alert('Сначала создай аккаунт или войди во вкладке «Аккаунт», чтобы сохранить рецепт.');return;}
+      const {error}=await supabase.from('recipe_import_drafts').insert({user_id:user.id,source_url:source,platform,title:title||null,raw_text:txt||null,status:'pending'});
+      if(error){alert('Не удалось сохранить черновик: '+error.message);return;}
+      await renderImport();
+      alert('Рецепт сохранён в черновиках.');
+    };
+  }
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+  setMode('link');
   app.querySelectorAll('[data-importdel]').forEach(b=>b.onclick=async()=>{
     const draft=importDrafts[Number(b.dataset.importdel)];
     const {error}=await supabase.from('recipe_import_drafts').delete().eq('id',draft.id);
