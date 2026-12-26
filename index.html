@@ -351,6 +351,7 @@ async function renderAccount(){
 }
 async function renderImport(){
   const {data:{user}}=await supabase.auth.getUser();
+  currentUser=user||null;
   if(!user){
     app.innerHTML='<div class="panel"><h2>Добавление рецептов</h2><p class="muted">Войди или зарегистрируйся, чтобы добавлять рецепты в общую библиотеку.</p><button class="action primary" id="goaccount">Перейти в аккаунт</button></div>';
     document.querySelector('#goaccount').onclick=()=>{currentTab='account';renderAccount();tabs();};
