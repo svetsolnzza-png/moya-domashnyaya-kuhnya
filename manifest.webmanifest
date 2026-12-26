@@ -1,14 +1,15 @@
 {
   "name": "Моя кухня",
   "short_name": "Моя кухня",
-  "start_url": "./",
+  "start_url": "https://moya-domashnyaya-kuhnya.onrender.com/",
+  "scope": "https://moya-domashnyaya-kuhnya.onrender.com/",
   "display": "standalone",
   "background_color": "#171b14",
   "theme_color": "#17251b",
   "lang": "ru",
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "https://moya-domashnyaya-kuhnya.onrender.com/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
