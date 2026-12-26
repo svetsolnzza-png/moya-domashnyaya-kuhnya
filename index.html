@@ -143,7 +143,12 @@ async function resolveRecipePhotos(rows){
     try {
       const direct=r.image_url||r.photo_url||r.cover_image;
       if(direct){signedPhotos.set(String(r.id),direct);return;}
-      const storedPath=String(r.image_path||'').trim().replace(/^\/?recipe-photos\//,'').replace(/^\/+/, '');
+      const rawImagePath=String(r.image_path||'').trim();
+      if(/^https?:\/\//i.test(rawImagePath)){
+        signedPhotos.set(String(r.id),rawImagePath);
+        return;
+      }
+      const storedPath=rawImagePath.replace(/^\/?recipe-photos\//,'').replace(/^\/+/, '');
       let path=storedPath;
       if(!path){
         const prefix=fallbackPhotoPrefix(r);
