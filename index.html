@@ -292,7 +292,20 @@ async function renderAccount(){
     return;
   }
   app.innerHTML=`<div class="panel"><h2>Аккаунт</h2>
-    ${user?`<p>Вход выполнен: <b>${esc(user.email||'')}</b></p><button type="button" class="action primary" id="signout">Выйти</button>`:
+    ${user?`<p>Вход выполнен: <b>${esc(user.email||'')}</b></p>
+      <h3>Настройки профиля</h3>
+      <label class="muted">Имя в приложении</label><input id="profile-name" value="${esc(user.user_metadata?.display_name||'')}" placeholder="Как к тебе обращаться" style="width:100%;margin:6px 0 12px">
+      <button type="button" class="action primary" id="save-profile">Сохранить имя</button>
+      <div class="divider"></div>
+      <h3>Изменить электронную почту</h3><input id="new-email" type="email" value="${esc(user.email||'')}" autocomplete="email" placeholder="Новая электронная почта" style="width:100%;margin:6px 0 10px">
+      <button type="button" class="action" id="save-email">Изменить почту</button>
+      <p class="muted">Для подтверждения нового адреса может прийти письмо на почту.</p>
+      <div class="divider"></div>
+      <h3>Изменить пароль</h3><input id="account-password" type="password" autocomplete="new-password" placeholder="Новый пароль (не менее 6 символов)" style="width:100%;margin:6px 0">
+      <button type="button" class="action" id="toggle-account-password" style="margin:4px 0 10px">Показать пароль</button>
+      <button type="button" class="action" id="save-account-password">Сохранить новый пароль</button>
+      <div id="account-settings-status" class="notice" style="display:none;margin-top:12px"></div>
+      <div class="divider"></div><button type="button" class="action" id="signout">Выйти из аккаунта</button>`:
     `<p class="muted">Войди или создай аккаунт, чтобы добавлять рецепты в общую библиотеку.</p>
     <input id="email" type="email" autocomplete="email" placeholder="Электронная почта" style="width:100%;margin:6px 0">
     <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" style="width:100%;margin:6px 0">
@@ -302,6 +315,47 @@ async function renderAccount(){
     <div id="authstatus" class="notice" style="display:none;margin-top:12px"></div>`}
   </div>`;
   if(user){
+    const status=document.querySelector('#account-settings-status');
+    const showSettingsMessage=message=>{status.style.display='block';status.textContent=message;};
+    document.querySelector('#save-profile').onclick=async()=>{
+      const name=document.querySelector('#profile-name').value.trim();
+      const btn=document.querySelector('#save-profile');btn.disabled=true;btn.textContent='Сохраняю…';
+      try{
+        const {error}=await supabase.auth.updateUser({data:{display_name:name}});
+        if(error)throw error;
+        showSettingsMessage('Имя профиля сохранено.');
+      }catch(error){showSettingsMessage('Не удалось сохранить имя: '+(error?.message||String(error)));}
+      finally{btn.disabled=false;btn.textContent='Сохранить имя';}
+    };
+    document.querySelector('#save-email').onclick=async()=>{
+      const address=document.querySelector('#new-email').value.trim();
+      if(!address||!address.includes('@')){showSettingsMessage('Введи корректный адрес электронной почты.');return;}
+      if(address.toLowerCase()===String(user.email||'').toLowerCase()){showSettingsMessage('Это уже текущий адрес электронной почты.');return;}
+      const btn=document.querySelector('#save-email');btn.disabled=true;btn.textContent='Отправляю запрос…';
+      try{
+        const {error}=await supabase.auth.updateUser({email:address});
+        if(error)throw error;
+        showSettingsMessage('Запрос принят. Подтверди изменение адреса по ссылке в письме, если Supabase запросит подтверждение.');
+      }catch(error){showSettingsMessage('Не удалось изменить почту: '+(error?.message||String(error)));}
+      finally{btn.disabled=false;btn.textContent='Изменить почту';}
+    };
+    document.querySelector('#toggle-account-password').onclick=()=>{
+      const field=document.querySelector('#account-password'),visible=field.type==='text';
+      field.type=visible?'password':'text';
+      document.querySelector('#toggle-account-password').textContent=visible?'Показать пароль':'Скрыть пароль';
+    };
+    document.querySelector('#save-account-password').onclick=async()=>{
+      const value=document.querySelector('#account-password').value;
+      if(value.length<6){showSettingsMessage('Пароль должен содержать не менее 6 символов.');return;}
+      const btn=document.querySelector('#save-account-password');btn.disabled=true;btn.textContent='Сохраняю…';
+      try{
+        const {error}=await supabase.auth.updateUser({password:value});
+        if(error)throw error;
+        document.querySelector('#account-password').value='';
+        showSettingsMessage('Пароль успешно изменён.');
+      }catch(error){showSettingsMessage('Не удалось изменить пароль: '+(error?.message||String(error)));}
+      finally{btn.disabled=false;btn.textContent='Сохранить новый пароль';}
+    };
     document.querySelector('#signout').onclick=async()=>{
       const {error}=await supabase.auth.signOut();
       if(error)alert(error.message);else renderAccount();
