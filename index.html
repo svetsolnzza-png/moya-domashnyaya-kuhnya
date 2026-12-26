@@ -52,6 +52,30 @@
 </nav>
 <main id="app"><div class="empty">Загружаю рецепты…</div></main>
 <footer>Моя домашняя кухня · Версия 1.0</footer>
+<script>
+(function(){
+  const app=document.getElementById('app');
+  function bootError(message){
+    if(!app || !/Загружаю рецепты/.test(app.textContent||'')) return;
+    app.innerHTML='';
+    const panel=document.createElement('div'); panel.className='panel';
+    const heading=document.createElement('h2'); heading.textContent='Не удалось запустить приложение';
+    const body=document.createElement('p'); body.textContent=message;
+    const hint=document.createElement('div'); hint.className='notice';
+    hint.textContent='Загрузка остановлена до обращения к базе. Проверь интернет-соединение и доступность JavaScript-модуля Supabase. Обнови страницу; если ошибка повторится, отправь этот текст для диагностики.';
+    const retry=document.createElement('button'); retry.className='action primary'; retry.textContent='Повторить загрузку'; retry.onclick=()=>location.reload();
+    panel.append(heading,body,hint,retry); app.append(panel);
+  }
+  window.addEventListener('error',function(e){
+    if(e.target && e.target!==window) bootError('Не удалось загрузить файл приложения: '+(e.target.src||e.target.href||'внешний ресурс'));
+    else if(e.message) bootError('Ошибка JavaScript: '+e.message);
+  },true);
+  window.addEventListener('unhandledrejection',function(e){
+    const reason=e.reason; bootError('Ошибка запуска: '+(reason&&reason.message?reason.message:String(reason||'неизвестная ошибка')));
+  });
+  setTimeout(function(){bootError('Приложение не запустило загрузку данных за 20 секунд. Вероятно, не загрузился JavaScript-модуль или внешний сервис библиотеки.');},20000);
+})();
+</script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
