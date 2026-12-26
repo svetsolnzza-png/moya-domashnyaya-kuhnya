@@ -346,9 +346,29 @@ async function renderImport(){
     mode=next;
     draft=null;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
-    if(mode==='link') form.innerHTML='<p class="muted">Вставь ссылку на публикацию и скопируй текст рецепта в поле ниже. Facebook и Instagram могут закрывать публикации от автоматического чтения — ссылка сама по себе не раскрывает рецепт.</p><label class="muted">Ссылка на источник</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px"><label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select><label class="muted">Текст публикации</label><textarea id="importtext" rows="9" placeholder="Название, ингредиенты с количеством и приготовление…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Распознать и проверить</button>';
+    if(mode==='link') form.innerHTML='<p class="muted">Вставь ссылку — приложение попробует получить текст публичной публикации Facebook или Instagram. Если Meta не отдаст рецепт, можно сразу загрузить скриншот ниже.</p><label class="muted">Ссылка на источник</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px"><label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select><button class="action" id="fetchlink" style="width:100%">Получить публикацию автоматически</button><div id="linkstatus" class="muted" style="margin:8px 0"></div><label class="muted">Если рецепт не удалось получить — загрузи скриншот</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:6px 0 12px"><div id="ocrstatus" class="muted"></div><label class="muted">Текст рецепта (можно исправить)</label><textarea id="importtext" rows="9" placeholder="Текст появится автоматически или после распознавания фото…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Проверить и продолжить</button>';
     if(mode==='photo') form.innerHTML='<p class="muted">Загрузи фотографию или скриншот рецепта. Распознавание выполняется на устройстве; обязательно проверь результат.</p><label class="muted">Фотография рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px"><div id="ocrstatus" class="muted"></div><label class="muted">Распознанный текст</label><textarea id="importtext" rows="9" placeholder="После распознавания здесь появится текст…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Проверить распознанный текст</button>';
     if(mode==='manual') form.innerHTML='<label class="muted">Название блюда</label><input id="manualtitle" placeholder="Например, курица в сливочном соусе" style="width:100%;margin:6px 0 12px"><label class="muted">Ингредиенты — каждый с новой строки</label><textarea id="importingredients" rows="7" placeholder="Курица — 500 г&#10;Сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea><label class="muted">Приготовление</label><textarea id="importsteps" rows="6" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Проверить рецепт</button>';
+    const fetchLinkButton=document.querySelector('#fetchlink');
+    if(fetchLinkButton) fetchLinkButton.onclick=async()=>{
+      const source=document.querySelector('#sourceurl').value.trim();
+      const status=document.querySelector('#linkstatus');
+      if(!source){alert('Сначала вставь ссылку Facebook или Instagram.');return;}
+      fetchLinkButton.disabled=true;fetchLinkButton.textContent='Получаю публикацию…';status.textContent='Проверяю, доступна ли публичная публикация через Meta…';
+      try{
+        const {data,error}=await supabase.functions.invoke('recipe-link-preview',{body:{url:source}});
+        if(error) throw error;
+        if(data&&data.ok&&data.hasReadableText&&data.text){
+          document.querySelector('#importtext').value=data.text;
+          status.textContent=data.message||'Текст получен. Проверь его перед продолжением.';
+        }else{
+          status.textContent=(data&&data.message)|| (data&&data.error)||'Текст рецепта не передан. Загрузи скриншот публикации ниже — приложение распознает его.';
+          document.querySelector('#recipeimage').scrollIntoView({behavior:'smooth',block:'center'});
+        }
+      }catch(error){
+        status.textContent='Не удалось автоматически прочитать публикацию. Возможно, она закрыта или ограничена. Загрузи скриншот ниже. '+(error&&error.message?error.message:'');
+      }finally{fetchLinkButton.disabled=false;fetchLinkButton.textContent='Получить публикацию автоматически';}
+    };
     const imageInput=document.querySelector('#recipeimage');
     if(imageInput) imageInput.onchange=async()=>{
       const file=imageInput.files&&imageInput.files[0];if(!file)return;
