@@ -356,10 +356,11 @@ async function renderImport(){
     mode=next;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
     if(mode==='link') form.innerHTML=`
-      <p class="muted">Добавь ссылку на рецепт. Важно: публикации Facebook и Instagram могут быть закрыты для автоматического чтения — в таком случае используй режим «С фото» или «Вручную».</p>
+      <p class="muted">Вставь ссылку и скопируй сюда текст публикации (название, ингредиенты и приготовление). Facebook и Instagram часто блокируют автоматическое чтение ссылок, поэтому одна ссылка не создаёт пустую карточку.</p>
       <label class="muted">Ссылка на рецепт</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
       <label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select>
-      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>`;
+      <label class="muted">Текст рецепта из публикации</label><textarea id="importtext" rows="8" placeholder="Вставь сюда текст публикации: ингредиенты с количеством и шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
+      <button class="action primary" id="publishrecipe" style="width:100%">Проверить и добавить</button>`;
     if(mode==='photo') form.innerHTML=`
       <p class="muted">Загрузи фото или скриншот. Текст распознается автоматически. Проверь распознанный текст перед публикацией.</p>
       <label class="muted">Фотография рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px">
@@ -388,20 +389,24 @@ async function renderImport(){
       const button=document.querySelector('#publishrecipe');button.disabled=true;button.textContent='Добавляю…';
       try{
         let title='Домашний рецепт',instructions='',description=null,sourceUrl=null,ingredients=[];
-        if(mode==='link'){
-          sourceUrl=document.querySelector('#sourceurl').value.trim();
-          if(!sourceUrl){alert('Вставь ссылку на рецепт.');return;}
-          try{new URL(sourceUrl);}catch{alert('Проверь ссылку: нужен полный адрес https://…');return;}
-          const platform=document.querySelector('#platform').value;
-          title='Рецепт из '+platform;
-          instructions='Источник рецепта: '+sourceUrl+'\n\nЕсли публикация недоступна для просмотра, добавь ингредиенты и приготовление через режим «Вручную» или «С фото».';
-          description='Ссылка на источник: '+sourceUrl;
-        }else if(mode==='photo'){
-          const raw=document.querySelector('#importtext').value.trim();
-          if(!raw){alert('Сначала загрузи фото и распознай текст.');return;}
+        if(mode==='link'||mode==='photo'){
+          let raw=document.querySelector('#importtext').value.trim();
+          if(mode==='link'){
+            sourceUrl=document.querySelector('#sourceurl').value.trim();
+            if(!sourceUrl){alert('Вставь ссылку на рецепт.');return;}
+            try{new URL(sourceUrl);}catch{alert('Проверь ссылку: нужен полный адрес https://…');return;}
+            if(!raw){alert('Facebook/Instagram не отдают текст автоматически. Скопируй текст публикации в поле ниже или выбери режим «С фото». Пустая карточка не будет создана.');return;}
+            const platform=document.querySelector('#platform').value;
+            description='Источник ('+platform+'): '+sourceUrl;
+          }else if(!raw){alert('Сначала загрузи фото и распознай текст.');return;}
           const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
-          title=(lines[0]||'Рецепт с фото').slice(0,120);
+          title=(lines.find(x=>!/^ингредиенты:?$/i.test(x)&&!/^приготовление:?$/i.test(x))|| (mode==='photo'?'Рецепт с фото':'Домашний рецепт')).slice(0,120);
           instructions=raw;
+          ingredients=lines.map((line,index)=>{
+            const m=line.match(/^(.+?)\\s*[—–-]\\s*(\\d+(?:[.,]\\d+)?)\\s*(г|кг|мл|л|шт\\.?|ст\\.\\s*л\\.?|ч\\.\\s*л\\.?)?$/i);
+            if(!m)return null;
+            return {name_ru:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:m[3]||'г',sort_order:index};
+          }).filter(Boolean);
         }else{
           const rawIngredients=document.querySelector('#importingredients').value.trim();
           instructions=document.querySelector('#importsteps').value.trim();
