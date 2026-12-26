@@ -440,7 +440,7 @@ async function renderImport(){
       const response=await fetch('https://world.openfoodfacts.org/cgi/search.pl?'+params.toString(),{headers:{'Accept':'application/json'}});
       if(!response.ok)throw new Error('Сервис базы продуктов ответил: '+response.status);
       const data=await response.json();
-      item.options=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&Number.isFinite(Number(p.nutriments['energy-kcal_100g']))&&Number.isFinite(Number(p.nutriments.proteins_100g))&&Number.isFinite(Number(p.nutriments.fat_100g))&&Number.isFinite(Number(p.nutriments.carbohydrates_100g))&&Number.isFinite(Number(p.nutriments.fiber_100g)));
+      item.options=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&['energy-kcal_100g','proteins_100g','fat_100g','carbohydrates_100g','fiber_100g'].every(k=>p.nutriments[k]!==undefined&&p.nutriments[k]!==null&&p.nutriments[k]!==''&&Number.isFinite(Number(p.nutriments[k]))));
       if(!item.options.length){status.textContent='Подходящие данные не найдены. Проверь название или внеси данные вручную.';target.innerHTML='';return;}
       target.innerHTML='<label class="muted">Выбери наиболее подходящий продукт</label><select id="matchselect-'+index+'" style="width:100%;margin:6px 0"><option value="">Не выбрано</option>'+item.options.map((p,j)=>'<option value="'+j+'">'+esc(p.product_name)+(p.brands?' — '+esc(p.brands):'')+'</option>').join('')+'</select>';
       document.querySelector('#matchselect-'+index).onchange=e=>{
@@ -501,7 +501,7 @@ async function renderImport(){
       const {error:ingredientError}=await supabase.from('recipe_ingredients').insert(rows);
       if(ingredientError){await supabase.from('recipes').delete().eq('id',created.id);throw ingredientError;}
       alert(hasNutrition?'Рецепт опубликован. КБЖУ рассчитано ориентировочно по выбранным продуктам.':'Рецепт опубликован без КБЖУ: для всех ингредиентов не было подтверждённых данных в базе.');
-      await loadRecipes();currentTab=draft.isKeto?'keto':'pp';tabs();
+      await loadRecipes();currentTab=draft.isKeto?'keto':'pp';render();
     }catch(error){alert('Не удалось опубликовать рецепт: '+(error&&error.message?error.message:String(error)));btn.disabled=false;btn.textContent='Опубликовать рецепт';}
   }
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
