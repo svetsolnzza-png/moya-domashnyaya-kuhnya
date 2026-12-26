@@ -94,7 +94,7 @@ const SHRIMP_PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABs
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const title = r => r.title_ru || r.title || 'Рецепт';
-const net = r => { const v=r.net_carbs_g ?? (r.carbs_g==null ? null : Number(r.carbs_g)-Number(r.fiber_g||0)); return v==null ? null : Math.max(0,Number(Number(v).toFixed(1))); };
+const net = r => { if(r.carbs_g==null) return null; const v=r.net_carbs_g ?? (Number(r.carbs_g)-Number(r.fiber_g||0)); return Math.max(0,Number(Number(v).toFixed(1))); };
 const metric = v => v==null ? '—' : Number(v).toLocaleString('ru-RU');
 const photo = r => (String(r.title_ru||r.title||'').toLocaleLowerCase('ru').includes('креветки в чесночном масле') ? SHRIMP_PHOTO : (signedPhotos.get(String(r.id)) || r.image_url || r.photo_url || r.cover_image || ''));
 const saveFav = () => localStorage.setItem('mdk_favorites', JSON.stringify([...favorites]));
