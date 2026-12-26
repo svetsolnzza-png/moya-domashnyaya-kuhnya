@@ -403,7 +403,7 @@ async function renderImport(){
           title=(lines.find(x=>!/^ингредиенты:?$/i.test(x)&&!/^приготовление:?$/i.test(x))|| (mode==='photo'?'Рецепт с фото':'Домашний рецепт')).slice(0,120);
           instructions=raw;
           ingredients=lines.map((line,index)=>{
-            const m=line.match(/^(.+?)\\s*[—–-]\\s*(\\d+(?:[.,]\\d+)?)\\s*(г|кг|мл|л|шт\\.?|ст\\.\\s*л\\.?|ч\\.\\s*л\\.?)?$/i);
+            const m=line.match(/^(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(г|кг|мл|л|шт\.?|ст\.\s*л\.?|ч\.\s*л\.?)?$/i);
             if(!m)return null;
             return {name_ru:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:m[3]||'г',sort_order:index};
           }).filter(Boolean);
