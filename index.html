@@ -263,98 +263,113 @@ async function renderAccount(){
   document.querySelector('#signup').onclick=async()=>{const c=creds();const {error}=await supabase.auth.signUp(c);alert(error?error.message:'Проверь почту для подтверждения регистрации, если подтверждение включено.');};
   document.querySelector('#signin').onclick=async()=>{const c=creds();const {error}=await supabase.auth.signInWithPassword(c);if(error)alert(error.message);else{alert('Вход выполнен.');renderAccount();}};
 }
-async function loadImportDrafts(){
-  const {data:{user}} = await supabase.auth.getUser();
-  if(!user){importDrafts=[];return;}
-  const {data,error}=await supabase.from('recipe_import_drafts').select('*').order('created_at',{ascending:false});
-  if(!error) importDrafts=data||[];
-}
 async function renderImport(){
-  await loadImportDrafts();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user){
+    app.innerHTML=\`<div class="panel"><h2>Добавление рецептов</h2><p class="muted">Войди или зарегистрируйся, чтобы добавлять рецепты в общую библиотеку. Все опубликованные рецепты будут доступны каждому пользователю приложения.</p><button class="action primary" id="goaccount">Перейти в аккаунт</button></div>\`;
+    document.querySelector('#goaccount').onclick=()=>{currentTab='account';renderAccount();tabs();};
+    return;
+  }
+  const {data:mine,error:mineError}=await supabase.from('recipes').select('id,title_ru,category,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(30);
+  if(mineError) console.warn('Не удалось загрузить мои рецепты:',mineError.message);
   let mode='link';
-  app.innerHTML=`<div class="panel">
-    <h2>Добавить рецепт</h2>
+  app.innerHTML=\`<div class="panel">
+    <h2>Добавить рецепт в общую библиотеку</h2>
+    <p class="muted">После добавления рецепт станет доступен всем пользователям приложения. Публикуй только материалы, которыми можешь поделиться.</p>
     <div class="actions" style="flex-wrap:wrap">
       <button class="action primary" data-mode="link">По ссылке</button>
       <button class="action" data-mode="photo">С фото</button>
       <button class="action" data-mode="manual">Вручную</button>
-    </div>
-    <div id="importform"></div>
+    </div><div id="importform"></div>
   </div>
-  <div class="panel"><h2>Добавленные рецепты</h2>
-    ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.platform||'Рецепт')}</b><div class="muted">${esc(d.source_url||'')}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся добавленные рецепты.</div>'}
-  </div>`;
+  <div class="panel"><h2>Добавленные мной</h2>
+    \${mine?.length?mine.map(r=>\`<div class="ingredient"><span>\${esc(r.title_ru||'Рецепт')}</span><span class="muted">Опубликован</span></div>\`).join(''):'<div class="empty">Ты ещё не добавляла рецепты.</div>'}
+  </div>\`;
   const form=document.querySelector('#importform');
   function setMode(next){
     mode=next;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
-    if(mode==='link') form.innerHTML=`
-      <p class="muted">Вставь ссылку на публикацию или страницу с рецептом.</p>
+    if(mode==='link') form.innerHTML=\`
+      <p class="muted">Добавь ссылку на рецепт. Важно: публикации Facebook и Instagram могут быть закрыты для автоматического чтения — в таком случае используй режим «С фото» или «Вручную».</p>
       <label class="muted">Ссылка на рецепт</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
       <label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select>
-      <button class="action primary" id="saveimport" style="width:100%">Добавить</button>`;
-    if(mode==='photo') form.innerHTML=`
-      <p class="muted">Загрузи фото рецепта. Текст будет распознан автоматически — его можно проверить и исправить.</p>
-      <label class="muted">Фотография или скриншот рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px">
+      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>\`;
+    if(mode==='photo') form.innerHTML=\`
+      <p class="muted">Загрузи фото или скриншот. Текст распознается автоматически. Проверь распознанный текст перед публикацией.</p>
+      <label class="muted">Фотография рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px">
       <div id="ocrstatus" class="muted"></div>
       <label class="muted">Распознанный текст</label><textarea id="importtext" rows="8" placeholder="Здесь появится распознанный текст…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Добавить</button>`;
-    if(mode==='manual') form.innerHTML=`
-      <p class="muted">Заполни ингредиенты и приготовление.</p>
-      <label class="muted">Ингредиенты и количество</label><textarea id="importingredients" rows="5" placeholder="Например: курица — 500 г&#10;сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea>
-      <label class="muted">Приготовление</label><textarea id="importsteps" rows="5" placeholder="Шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Добавить</button>`;
+      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>\`;
+    if(mode==='manual') form.innerHTML=\`
+      <p class="muted">Укажи ингредиенты и способ приготовления.</p>
+      <label class="muted">Ингредиенты и количество — каждый с новой строки</label><textarea id="importingredients" rows="5" placeholder="Курица — 500 г&#10;Сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea>
+      <label class="muted">Приготовление</label><textarea id="importsteps" rows="5" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
+      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>\`;
     const imageInput=document.querySelector('#recipeimage');
     if(imageInput) imageInput.onchange=async()=>{
-      const file=imageInput.files?.[0]; if(!file)return;
-      const status=document.querySelector('#ocrstatus'), textArea=document.querySelector('#importtext');
-      if(!file.type.startsWith('image/')){status.textContent='Выбери файл изображения.';return;}
-      status.textContent='Распознаю текст на фото. Это может занять несколько минут…';
+      const file=imageInput.files?.[0];if(!file)return;
+      const status=document.querySelector('#ocrstatus'),area=document.querySelector('#importtext');
+      status.textContent='Распознаю текст на фото…';
       try{
         const Tesseract=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
         const worker=await Tesseract.createWorker('rus+eng');
-        const result=await worker.recognize(file);
-        await worker.terminate();
-        textArea.value=(result.data.text||'').trim();
-        status.textContent=textArea.value?'Распознавание завершено. Проверь текст.':'Текст не найден. Попробуй более чёткое фото.';
-      }catch(error){status.textContent='Не удалось распознать фото: '+(error?.message||String(error));}
+        try{const result=await worker.recognize(file);area.value=(result.data.text||'').trim();}
+        finally{await worker.terminate();}
+        status.textContent=area.value?'Распознавание завершено. Проверь текст.':'Текст не найден. Попробуй более чёткое фото.';
+      }catch(error){status.textContent='Ошибка распознавания: '+(error?.message||String(error));}
     };
-    document.querySelector('#saveimport').onclick=async()=>{
-      let txt='',source='',platform='';
-      if(mode==='link'){
-        source=document.querySelector('#sourceurl').value.trim();
-        platform=document.querySelector('#platform').value;
-        if(!source){alert('Вставь ссылку на рецепт.');return;}
-        try{new URL(source);}catch{alert('Проверь ссылку. Она должна начинаться с https:// или http://');return;}
-      }else if(mode==='photo'){
-        txt=document.querySelector('#importtext').value.trim();
-        source='photo-ocr://recipe';
-        platform='Фото · распознавание OCR';
-        if(!txt){alert('Сначала загрузи фото и распознай текст.');return;}
-      }else{
-        const ingredients=document.querySelector('#importingredients').value.trim();
-        const steps=document.querySelector('#importsteps').value.trim();
-        txt='Ингредиенты:\n'+ingredients+'\n\nПриготовление:\n'+steps;
-        source='manual://recipe';
-        platform='Вручную';
-        if(!ingredients&&!steps){alert('Добавь ингредиенты или способ приготовления.');return;}
-      }
-      const {data:{user}}=await supabase.auth.getUser();
-      if(!user){alert('Сначала войди во вкладке «Аккаунт», чтобы добавлять рецепты.');return;}
-      const {error}=await supabase.from('recipe_import_drafts').insert({user_id:user.id,source_url:source,platform,title:null,raw_text:txt||null,status:'pending'});
-      if(error){alert('Не удалось добавить рецепт: '+error.message);return;}
-      await renderImport();
-      alert('Рецепт добавлен!');
+    document.querySelector('#publishrecipe').onclick=async()=>{
+      const button=document.querySelector('#publishrecipe');button.disabled=true;button.textContent='Добавляю…';
+      try{
+        let title='Домашний рецепт',instructions='',description=null,sourceUrl=null,ingredients=[];
+        if(mode==='link'){
+          sourceUrl=document.querySelector('#sourceurl').value.trim();
+          if(!sourceUrl){alert('Вставь ссылку на рецепт.');return;}
+          try{new URL(sourceUrl);}catch{alert('Проверь ссылку: нужен полный адрес https://…');return;}
+          const platform=document.querySelector('#platform').value;
+          title='Рецепт из '+platform;
+          instructions='Источник рецепта: '+sourceUrl+'\\n\\nЕсли публикация недоступна для просмотра, добавь ингредиенты и приготовление через режим «Вручную» или «С фото».';
+          description='Ссылка на источник: '+sourceUrl;
+        }else if(mode==='photo'){
+          const raw=document.querySelector('#importtext').value.trim();
+          if(!raw){alert('Сначала загрузи фото и распознай текст.');return;}
+          const lines=raw.split('\\n').map(x=>x.trim()).filter(Boolean);
+          title=(lines[0]||'Рецепт с фото').slice(0,120);
+          instructions=raw;
+        }else{
+          const rawIngredients=document.querySelector('#importingredients').value.trim();
+          instructions=document.querySelector('#importsteps').value.trim();
+          if(!rawIngredients&&!instructions){alert('Добавь ингредиенты или способ приготовления.');return;}
+          const lines=rawIngredients.split('\\n').map(x=>x.trim()).filter(Boolean);
+          title=lines[0]?('Рецепт: '+lines[0]).slice(0,120):'Домашний рецепт';
+          ingredients=lines.map((line,index)=>{
+            const m=line.match(/^(.+?)\\s*[—–-]\\s*(\\d+(?:[.,]\\d+)?)\\s*(г|кг|мл|л|шт\\.?|ст\\. л\\.?|ч\\. л\\.?)?$/i);
+            return m?{name_ru:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:m[3]||'г',sort_order:index}:{name_ru:line,unit:'по вкусу',sort_order:index};
+          });
+        }
+        const {data:created,error}=await supabase.from('recipes').insert({
+          owner_id:user.id,is_public:true,is_keto:false,category:'other',
+          title_ru:title,description_ru:description,instructions_ru:instructions,
+          servings:2
+        }).select('id').single();
+        if(error) throw error;
+        if(ingredients.length){
+          const rows=ingredients.map(x=>({...x,recipe_id:created.id}));
+          const {error:ingredientError}=await supabase.from('recipe_ingredients').insert(rows);
+          if(ingredientError){
+            await supabase.from('recipes').delete().eq('id',created.id);
+            throw ingredientError;
+          }
+        }
+        alert('Рецепт опубликован в общей библиотеке!');
+        await loadRecipes();
+        currentTab='keto';
+      }catch(error){alert('Не удалось добавить рецепт: '+(error?.message||String(error)));}
+      finally{if(document.querySelector('#publishrecipe')){document.querySelector('#publishrecipe').disabled=false;document.querySelector('#publishrecipe').textContent='Добавить';}}
     };
   }
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   setMode('link');
-  app.querySelectorAll('[data-importdel]').forEach(b=>b.onclick=async()=>{
-    const draft=importDrafts[Number(b.dataset.importdel)];
-    const {error}=await supabase.from('recipe_import_drafts').delete().eq('id',draft.id);
-    if(error){alert(error.message);return;}
-    await renderImport();
-  });
 }
 function renderShopping(){
   app.innerHTML=`<div class="panel"><h2>Список покупок</h2><div class="row"><input id="newitem" placeholder="Добавить продукт"><button class="action primary" id="additem">Добавить</button></div>
