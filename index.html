@@ -250,18 +250,48 @@ function renderDetail(r){
 }
 async function renderAccount(){
   const {data:{user}}=await supabase.auth.getUser();
-  app.innerHTML=`<div class="panel"><h2>Аккаунт</h2>
-    ${user?`<p>Вход выполнен: <b>${esc(user.email||'')}</b></p><button class="action primary" id="signout">Выйти</button>`:
-    `<p class="muted">Создай аккаунт, чтобы сохранять импортированные рецепты в своей базе данных.</p>
-    <input id="email" type="email" placeholder="Электронная почта" style="width:100%;margin:6px 0">
-    <input id="password" type="password" placeholder="Пароль (не менее 6 символов)" style="width:100%;margin:6px 0">
-    <div class="actions"><button class="action primary" id="signup">Регистрация</button><button class="action" id="signin">Войти</button></div>`}
-    <div class="notice">Регистрация может потребовать подтверждения почты. Не отправляй пароль в чат — вводи его только в этом приложении.</div>
-  </div>`;
-  if(user){document.querySelector('#signout').onclick=async()=>{await supabase.auth.signOut();renderAccount();};return;}
-  const creds=()=>({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value});
-  document.querySelector('#signup').onclick=async()=>{const c=creds();if(!c.email||!c.password){alert('Введи электронную почту и пароль.');return;}const {data,error}=await supabase.auth.signUp({...c,options:{emailRedirectTo:'https://moya-domashnyaya-kuhnya.onrender.com/'}});if(error){alert(error.message);return;}alert(data?.session?'Регистрация завершена. Ты вошла в аккаунт.':'Письмо отправлено. Открой последнее письмо и подтверди адрес — ссылка вернёт тебя в приложение «Моя кухня». Если аккаунт уже создан, не регистрируйся повторно: используй кнопку «Войти».');};
-  document.querySelector('#signin').onclick=async()=>{const c=creds();const {error}=await supabase.auth.signInWithPassword(c);if(error)alert(error.message);else{alert('Вход выполнен.');renderAccount();}};
+  app.innerHTML=\`<div class="panel"><h2>Аккаунт</h2>
+    \${user?\`<p>Вход выполнен: <b>\${esc(user.email||'')}</b></p><button type="button" class="action primary" id="signout">Выйти</button>\`:
+    \`<p class="muted">Войди или создай аккаунт, чтобы добавлять рецепты в общую библиотеку.</p>
+    <input id="email" type="email" autocomplete="email" placeholder="Электронная почта" style="width:100%;margin:6px 0">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" style="width:100%;margin:6px 0">
+    <div class="actions"><button type="button" class="action primary" id="signup">Регистрация</button><button type="button" class="action" id="signin">Войти</button></div>
+    <div id="authstatus" class="notice" style="display:none;margin-top:12px"></div>\`}
+  </div>\`;
+  if(user){
+    document.querySelector('#signout').addEventListener('click',async()=>{
+      const {error}=await supabase.auth.signOut();
+      if(error)alert(error.message);else renderAccount();
+    });
+    return;
+  }
+  const email=document.querySelector('#email'),password=document.querySelector('#password'),status=document.querySelector('#authstatus');
+  const creds=()=>({email:email.value.trim(),password:password.value});
+  const show=(message)=>{status.style.display='block';status.textContent=message;};
+  document.querySelector('#signin').addEventListener('click',async()=>{
+    const c=creds();
+    if(!c.email||!c.password){show('Введи электронную почту и пароль.');return;}
+    const btn=document.querySelector('#signin');btn.disabled=true;btn.textContent='Входим…';
+    try{
+      const {data,error}=await supabase.auth.signInWithPassword(c);
+      if(error){show('Не удалось войти: '+error.message);return;}
+      if(data?.user){show('Вход выполнен. Загружаю аккаунт…');await renderAccount();}
+      else show('Не удалось подтвердить вход. Проверь почту и пароль.');
+    }catch(error){show('Ошибка соединения: '+(error?.message||String(error)));}
+    finally{if(document.querySelector('#signin')){document.querySelector('#signin').disabled=false;document.querySelector('#signin').textContent='Войти';}}
+  });
+  document.querySelector('#signup').addEventListener('click',async()=>{
+    const c=creds();
+    if(!c.email||!c.password){show('Введи электронную почту и пароль.');return;}
+    if(c.password.length<6){show('Пароль должен содержать не менее 6 символов.');return;}
+    const btn=document.querySelector('#signup');btn.disabled=true;btn.textContent='Регистрируем…';
+    try{
+      const {data,error}=await supabase.auth.signUp({...c,options:{emailRedirectTo:'https://moya-domashnyaya-kuhnya.onrender.com/'}});
+      if(error){show('Не удалось зарегистрироваться: '+error.message);return;}
+      show(data?.session?'Регистрация завершена, ты вошла в аккаунт.':'Письмо отправлено. Подтверди адрес по ссылке из последнего письма. Если аккаунт уже создан, используй «Войти».');
+    }catch(error){show('Ошибка соединения: '+(error?.message||String(error)));}
+    finally{if(document.querySelector('#signup')){document.querySelector('#signup').disabled=false;document.querySelector('#signup').textContent='Регистрация';}}
+  });
 }
 async function renderImport(){
   const {data:{user}}=await supabase.auth.getUser();
