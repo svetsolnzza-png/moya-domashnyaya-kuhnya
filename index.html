@@ -47,6 +47,7 @@
 <header><div class="top"><div class="brand">Моя кухня</div><div class="sub">Домашние рецепты · заготовки · закуски · горячие блюда</div></div></header>
 <nav id="tabs">
   <button class="active" data-tab="keto">Кето</button>
+  <button data-tab="pp">ПП-рецепты</button>
   <button data-tab="winter">Заготовки на зиму</button>
   <button data-tab="snacks">Закуски</button>
   <button data-tab="hot">Горячие блюда</button>
@@ -216,6 +217,7 @@ function render(){
   if(currentTab==='account'){renderAccount();return;}
   let list = recipes.filter(r => {
     if(currentTab==='favorites') return favorites.has(r.id) && r.is_keto && net(r)<=20;
+    if(currentTab==='pp') return !r.is_keto;
     if(currentTab==='winter') return r.category==='preserves' || r.category==='winter_preparations';
     if(currentTab==='snacks') return r.category==='snack' || r.category==='salad' || r.category==='appetizer';
     if(currentTab==='hot') return r.category==='dinner' || r.category==='hot';
