@@ -272,7 +272,7 @@ async function loadImportDrafts(){
 async function renderImport(){
   await loadImportDrafts();
   let mode='link';
-  app.innerHTML=\`<div class="panel">
+  app.innerHTML=`<div class="panel">
     <h2>Добавить рецепт</h2>
     <div class="actions" style="flex-wrap:wrap">
       <button class="action primary" data-mode="link">По ссылке</button>
@@ -282,32 +282,32 @@ async function renderImport(){
     <div id="importform"></div>
   </div>
   <div class="panel"><h2>Мои импортированные черновики</h2>
-    \${importDrafts.length?importDrafts.map((d,i)=>\`<div class="ingredient" style="align-items:start"><div><b>\${esc(d.title||'Рецепт без названия')}</b><div class="muted">\${esc(d.platform)} · \${esc(d.source_url)}</div><div class="muted">\${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="\${i}">Удалить</button></div>\`).join(''):'<div class="empty">Здесь появятся добавленные рецепты.</div>'}
-  </div>\`;
+    ${importDrafts.length?importDrafts.map((d,i)=>`<div class="ingredient" style="align-items:start"><div><b>${esc(d.title||'Рецепт без названия')}</b><div class="muted">${esc(d.platform)} · ${esc(d.source_url)}</div><div class="muted">${esc((d.raw_text||'').slice(0,130))}</div></div><button class="action" data-importdel="${i}">Удалить</button></div>`).join(''):'<div class="empty">Здесь появятся добавленные рецепты.</div>'}
+  </div>`;
   const form=document.querySelector('#importform');
   function setMode(next){
     mode=next;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
-    if(mode==='link') form.innerHTML=\`
+    if(mode==='link') form.innerHTML=`
       <p class="muted">Вставь ссылку на публикацию или страницу с рецептом.</p>
       <label class="muted">Ссылка</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
       <label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select>
       <label class="muted">Название рецепта</label><input id="importtitle" placeholder="Название (если известно)" style="width:100%;margin:6px 0 12px">
       <label class="muted">Текст рецепта (если ссылка не открывается)</label><textarea id="importtext" rows="5" placeholder="Ингредиенты и приготовление…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Сохранить черновик</button>\`;
-    if(mode==='photo') form.innerHTML=\`
+      <button class="action primary" id="saveimport" style="width:100%">Сохранить черновик</button>`;
+    if(mode==='photo') form.innerHTML=`
       <p class="muted">Загрузи фото рецепта. Приложение автоматически распознает текст на русском и английском языках. Проверь распознанный текст перед сохранением.</p>
       <label class="muted">Фотография или скриншот рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px">
       <div id="ocrstatus" class="muted"></div>
       <label class="muted">Название рецепта</label><input id="importtitle" placeholder="Можно заполнить после распознавания" style="width:100%;margin:6px 0 12px">
       <label class="muted">Распознанный текст — его можно исправить</label><textarea id="importtext" rows="8" placeholder="Здесь появится текст с фотографии…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Сохранить распознанный рецепт</button>\`;
-    if(mode==='manual') form.innerHTML=\`
+      <button class="action primary" id="saveimport" style="width:100%">Сохранить распознанный рецепт</button>`;
+    if(mode==='manual') form.innerHTML=`
       <p class="muted">Заполни рецепт самостоятельно.</p>
       <label class="muted">Название</label><input id="importtitle" placeholder="Название рецепта" style="width:100%;margin:6px 0 12px">
       <label class="muted">Ингредиенты и количество</label><textarea id="importingredients" rows="5" placeholder="Например: курица — 500 г&#10;сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea>
       <label class="muted">Приготовление</label><textarea id="importsteps" rows="5" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="saveimport" style="width:100%">Сохранить рецепт</button>\`;
+      <button class="action primary" id="saveimport" style="width:100%">Сохранить рецепт</button>`;
     const imageInput=document.querySelector('#recipeimage');
     if(imageInput) imageInput.onchange=async()=>{
       const file=imageInput.files?.[0]; if(!file)return;
