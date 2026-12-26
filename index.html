@@ -266,14 +266,14 @@ async function renderAccount(){
 async function renderImport(){
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){
-    app.innerHTML=\`<div class="panel"><h2>Добавление рецептов</h2><p class="muted">Войди или зарегистрируйся, чтобы добавлять рецепты в общую библиотеку. Все опубликованные рецепты будут доступны каждому пользователю приложения.</p><button class="action primary" id="goaccount">Перейти в аккаунт</button></div>\`;
+    app.innerHTML=`<div class="panel"><h2>Добавление рецептов</h2><p class="muted">Войди или зарегистрируйся, чтобы добавлять рецепты в общую библиотеку. Все опубликованные рецепты будут доступны каждому пользователю приложения.</p><button class="action primary" id="goaccount">Перейти в аккаунт</button></div>`;
     document.querySelector('#goaccount').onclick=()=>{currentTab='account';renderAccount();tabs();};
     return;
   }
   const {data:mine,error:mineError}=await supabase.from('recipes').select('id,title_ru,category,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(30);
   if(mineError) console.warn('Не удалось загрузить мои рецепты:',mineError.message);
   let mode='link';
-  app.innerHTML=\`<div class="panel">
+  app.innerHTML=`<div class="panel">
     <h2>Добавить рецепт в общую библиотеку</h2>
     <p class="muted">После добавления рецепт станет доступен всем пользователям приложения. Публикуй только материалы, которыми можешь поделиться.</p>
     <div class="actions" style="flex-wrap:wrap">
@@ -283,28 +283,28 @@ async function renderImport(){
     </div><div id="importform"></div>
   </div>
   <div class="panel"><h2>Добавленные мной</h2>
-    \${mine?.length?mine.map(r=>\`<div class="ingredient"><span>\${esc(r.title_ru||'Рецепт')}</span><span class="muted">Опубликован</span></div>\`).join(''):'<div class="empty">Ты ещё не добавляла рецепты.</div>'}
-  </div>\`;
+    ${mine?.length?mine.map(r=>`<div class="ingredient"><span>${esc(r.title_ru||'Рецепт')}</span><span class="muted">Опубликован</span></div>`).join(''):'<div class="empty">Ты ещё не добавляла рецепты.</div>'}
+  </div>`;
   const form=document.querySelector('#importform');
   function setMode(next){
     mode=next;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
-    if(mode==='link') form.innerHTML=\`
+    if(mode==='link') form.innerHTML=`
       <p class="muted">Добавь ссылку на рецепт. Важно: публикации Facebook и Instagram могут быть закрыты для автоматического чтения — в таком случае используй режим «С фото» или «Вручную».</p>
       <label class="muted">Ссылка на рецепт</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px">
       <label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select>
-      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>\`;
-    if(mode==='photo') form.innerHTML=\`
+      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>`;
+    if(mode==='photo') form.innerHTML=`
       <p class="muted">Загрузи фото или скриншот. Текст распознается автоматически. Проверь распознанный текст перед публикацией.</p>
       <label class="muted">Фотография рецепта</label><input id="recipeimage" type="file" accept="image/*" capture="environment" style="width:100%;margin:8px 0 12px">
       <div id="ocrstatus" class="muted"></div>
       <label class="muted">Распознанный текст</label><textarea id="importtext" rows="8" placeholder="Здесь появится распознанный текст…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>\`;
-    if(mode==='manual') form.innerHTML=\`
+      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>`;
+    if(mode==='manual') form.innerHTML=`
       <p class="muted">Укажи ингредиенты и способ приготовления.</p>
       <label class="muted">Ингредиенты и количество — каждый с новой строки</label><textarea id="importingredients" rows="5" placeholder="Курица — 500 г&#10;Сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea>
       <label class="muted">Приготовление</label><textarea id="importsteps" rows="5" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea>
-      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>\`;
+      <button class="action primary" id="publishrecipe" style="width:100%">Добавить</button>`;
     const imageInput=document.querySelector('#recipeimage');
     if(imageInput) imageInput.onchange=async()=>{
       const file=imageInput.files?.[0];if(!file)return;
@@ -328,22 +328,22 @@ async function renderImport(){
           try{new URL(sourceUrl);}catch{alert('Проверь ссылку: нужен полный адрес https://…');return;}
           const platform=document.querySelector('#platform').value;
           title='Рецепт из '+platform;
-          instructions='Источник рецепта: '+sourceUrl+'\\n\\nЕсли публикация недоступна для просмотра, добавь ингредиенты и приготовление через режим «Вручную» или «С фото».';
+          instructions='Источник рецепта: '+sourceUrl+'\n\nЕсли публикация недоступна для просмотра, добавь ингредиенты и приготовление через режим «Вручную» или «С фото».';
           description='Ссылка на источник: '+sourceUrl;
         }else if(mode==='photo'){
           const raw=document.querySelector('#importtext').value.trim();
           if(!raw){alert('Сначала загрузи фото и распознай текст.');return;}
-          const lines=raw.split('\\n').map(x=>x.trim()).filter(Boolean);
+          const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
           title=(lines[0]||'Рецепт с фото').slice(0,120);
           instructions=raw;
         }else{
           const rawIngredients=document.querySelector('#importingredients').value.trim();
           instructions=document.querySelector('#importsteps').value.trim();
           if(!rawIngredients&&!instructions){alert('Добавь ингредиенты или способ приготовления.');return;}
-          const lines=rawIngredients.split('\\n').map(x=>x.trim()).filter(Boolean);
+          const lines=rawIngredients.split('\n').map(x=>x.trim()).filter(Boolean);
           title=lines[0]?('Рецепт: '+lines[0]).slice(0,120):'Домашний рецепт';
           ingredients=lines.map((line,index)=>{
-            const m=line.match(/^(.+?)\\s*[—–-]\\s*(\\d+(?:[.,]\\d+)?)\\s*(г|кг|мл|л|шт\\.?|ст\\. л\\.?|ч\\. л\\.?)?$/i);
+            const m=line.match(/^(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(г|кг|мл|л|шт\.?|ст\. л\.?|ч\. л\.?)?$/i);
             return m?{name_ru:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:m[3]||'г',sort_order:index}:{name_ru:line,unit:'по вкусу',sort_order:index};
           });
         }
