@@ -433,8 +433,10 @@ async function renderImport(){
       const s=line.trim();if(!s)return null;
       let m=s.match(/^(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|ст\.\s*л\.?|ч\.\s*л\.?)?$/i);
       if(m)return {name:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:(m[3]||'г').toLowerCase(),sort:index,match:null,searching:false,options:[]};
-      m=s.match(/^(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л)\s+(.+)$/i);
-      if(m)return {name:m[3].trim(),amount:Number(m[1].replace(',','.')),unit:m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
+      m=s.match(/^(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|яйц(?:о|а|ей)?|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок))\s+(.+)$/i);
+      if(m)return {name:m[3].trim(),amount:Number(m[1].replace(',','.')),unit:/^(яйц|зубчик|головк|бан)/i.test(m[2])?'шт':m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
+      m=s.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/i);
+      if(m&&/(яйц|зубчик|головк|банан|лимон|помидор|огурец|луковиц|картофелин|перец|шт\.?)/i.test(m[2]))return {name:m[2].trim(),amount:Number(m[1].replace(',','.')),unit:'шт',sort:index,match:null,searching:false,options:[]};
       return null;
     }).filter(Boolean);
   }
