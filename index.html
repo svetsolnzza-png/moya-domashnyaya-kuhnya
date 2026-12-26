@@ -179,6 +179,8 @@ function showLoadError(message){
 async function loadRecipes(){
   app.innerHTML = '<div class="empty">Загружаю рецепты из Supabase…</div>';
   try {
+    const authResult=await supabase.auth.getUser();
+    currentUser=authResult.data?.user||null;
     const query = supabase.from('recipes').select('*, recipe_ingredients(*)').eq('is_public',true).order('title_ru');
     const result = await Promise.race([
       query,
@@ -192,6 +194,22 @@ async function loadRecipes(){
     console.error('Ошибка загрузки рецептов:',error);
     showLoadError(error?.message || 'Неизвестная ошибка при обращении к Supabase.');
   }
+}
+async function deleteRecipe(recipeId){
+  if(!currentUser){alert('Войди в аккаунт, чтобы удалять свои рецепты.');return;}
+  const recipe=recipes.find(item=>String(item.id)===String(recipeId));
+  if(recipe&&recipe.owner_id!==currentUser.id){alert('Можно удалять только рецепты, добавленные из твоего аккаунта.');return;}
+  if(!confirm('Удалить этот рецепт? Это действие нельзя отменить.'))return;
+  try{
+    const {data,error}=await supabase.from('recipes').delete().eq('id',recipeId).eq('owner_id',currentUser.id).select('id').maybeSingle();
+    if(error)throw error;
+    if(!data){alert('Рецепт не удалён. Возможно, он принадлежит другому пользователю.');return;}
+    favorites.delete(String(recipeId));saveFav();
+    if(selected&&String(selected.id)===String(recipeId))selected=null;
+    await loadRecipes();
+    if(currentTab==='import')await renderImport();
+    alert('Рецепт удалён.');
+  }catch(error){alert('Не удалось удалить рецепт: '+(error?.message||String(error)));}
 }
 function tabs(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));
@@ -243,10 +261,12 @@ function renderDetail(r){
   <h3>Ингредиенты</h3>${ingredients.length?ingredients.map(i=>`<div class="ingredient"><span>${esc(i.name_ru||i.name||'Ингредиент')}</span><b>${esc(i.amount??'')} ${esc(i.unit||'')}</b></div>`).join(''):'<p class="muted">Ингредиенты пока не добавлены.</p>'}
   <h3>Приготовление</h3><p>${esc(r.instructions_ru||'Инструкция пока не добавлена.')}</p>
   <button class="action primary" id="addshop">Добавить ингредиенты в список покупок</button>
+  ${currentUser&&r.owner_id===currentUser.id?'<button class="action" id="deleterecipe" style="margin-top:10px">Удалить мой рецепт</button>':''}
   </div>`;
   document.querySelector('#back').onclick=()=>{selected=null;render();};
   document.querySelector('#fav').onclick=()=>{favorites.has(r.id)?favorites.delete(r.id):favorites.add(r.id);saveFav();renderDetail(r);};
   document.querySelector('#addshop').onclick=()=>{ingredients.forEach(i=>shopping.push({name:i.name_ru||i.name||'Ингредиент',amount:i.amount||'',unit:i.unit||'',done:false}));saveShop();alert('Ингредиенты добавлены в список покупок.');};
+  const deleteButton=document.querySelector('#deleterecipe');if(deleteButton)deleteButton.onclick=()=>deleteRecipe(r.id);
 }
 async function renderAccount(){
   const {data:{user}}=await supabase.auth.getUser();
@@ -340,7 +360,8 @@ async function renderImport(){
   if(mineError) console.warn('Не удалось загрузить мои рецепты:',mineError.message);
   let mode='link';
   let draft=null;
-  app.innerHTML='<div class="panel"><h2>Добавить рецепт в общую библиотеку</h2><p class="muted">Импортируй текст или фото. Перед публикацией проверь название, ингредиенты и способ приготовления. КБЖУ можно рассчитать по выбранным продуктам из Open Food Facts.</p><div class="actions" style="flex-wrap:wrap"><button class="action primary" data-mode="link">По ссылке</button><button class="action" data-mode="photo">С фото</button><button class="action" data-mode="manual">Вручную</button></div><div id="importform"></div></div><div class="panel"><h2>Добавленные мной</h2>'+(mine&&mine.length?mine.map(r=>'<div class="ingredient"><span>'+esc(r.title_ru||'Рецепт')+'</span><span class="muted">Опубликован</span></div>').join(''):'<div class="empty">Ты ещё не добавляла рецепты.</div>')+'</div>';
+  app.innerHTML='<div class="panel"><h2>Добавить рецепт в общую библиотеку</h2><p class="muted">Импортируй текст или фото. Перед публикацией проверь название, ингредиенты и способ приготовления. КБЖУ можно рассчитать по выбранным продуктам из Open Food Facts.</p><div class="actions" style="flex-wrap:wrap"><button class="action primary" data-mode="link">По ссылке</button><button class="action" data-mode="photo">С фото</button><button class="action" data-mode="manual">Вручную</button></div><div id="importform"></div></div><div class="panel"><h2>Добавленные мной</h2>'+(mine&&mine.length?mine.map(r=>'<div class="ingredient"><span>'+esc(r.title_ru||'Рецепт')+'</span><button class="action" data-delete="'+r.id+'">Удалить</button></div>').join(''):'<div class="empty">Ты ещё не добавляла рецепты.</div>')+'</div>';
+  app.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecipe(b.dataset.delete));
   const form=document.querySelector('#importform');
   function setMode(next){
     mode=next;
