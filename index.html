@@ -260,7 +260,7 @@ async function renderAccount(){
   </div>`;
   if(user){document.querySelector('#signout').onclick=async()=>{await supabase.auth.signOut();renderAccount();};return;}
   const creds=()=>({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value});
-  document.querySelector('#signup').onclick=async()=>{const c=creds();const {error}=await supabase.auth.signUp(c);alert(error?error.message:'Проверь почту для подтверждения регистрации, если подтверждение включено.');};
+  document.querySelector('#signup').onclick=async()=>{const c=creds();if(!c.email||!c.password){alert('Введи электронную почту и пароль.');return;}const {data,error}=await supabase.auth.signUp({...c,options:{emailRedirectTo:'https://moya-domashnyaya-kuhnya.onrender.com/'}});if(error){alert(error.message);return;}alert(data?.session?'Регистрация завершена. Ты вошла в аккаунт.':'Письмо отправлено. Открой последнее письмо и подтверди адрес — ссылка вернёт тебя в приложение «Моя кухня». Если аккаунт уже создан, не регистрируйся повторно: используй кнопку «Войти».');};
   document.querySelector('#signin').onclick=async()=>{const c=creds();const {error}=await supabase.auth.signInWithPassword(c);if(error)alert(error.message);else{alert('Вход выполнен.');renderAccount();}};
 }
 async function renderImport(){
