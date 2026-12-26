@@ -124,23 +124,18 @@ async function resolveRecipePhotos(rows){
   } catch(e) { console.warn('Ошибка списка фотографий Supabase Storage',e); }
   await Promise.all((rows||[]).map(async r=>{
     try {
+      const prefix=fallbackPhotoPrefix(r);
+      const mappedFile=prefix ? storageFiles.find(item=>item.name&&item.name.startsWith(prefix)) : null;
       const direct=r.image_url||r.photo_url||r.cover_image;
-      if(direct){signedPhotos.set(String(r.id),direct);return;}
       const storedPath=String(r.image_path||'').trim().replace(/^\/?recipe-photos\//,'').replace(/^\/+/, '');
-      let path=storedPath;
-      if(!path){
-        const prefix=fallbackPhotoPrefix(r);
-        const file=storageFiles.find(item=>item.name&&item.name.startsWith(prefix));
-        path=file?.name||'';
-      }
-      if(!path)return;
+      // For the 10 curated keto recipes, the numbered Storage asset is authoritative.
+      // This prevents a stale/wrong image_path in the database from showing another dish.
+      const path=mappedFile?.name || storedPath;
+      if(!mappedFile && !path && direct){signedPhotos.set(String(r.id),direct);return;}
+      if(!path){if(direct)signedPhotos.set(String(r.id),direct);return;}
       let {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(path,3600);
-      if(error&&storedPath){
-        const prefix=fallbackPhotoPrefix(r);
-        const file=storageFiles.find(item=>item.name&&item.name.startsWith(prefix));
-        if(file?.name)({data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(file.name,3600));
-      }
       if(!error&&data?.signedUrl)signedPhotos.set(String(r.id),data.signedUrl);
+      else if(direct)signedPhotos.set(String(r.id),direct);
       else console.warn('Не удалось создать ссылку на фото',r.id,path,error);
     } catch (photoError) {
       console.warn('Не удалось загрузить фото рецепта',r.id,photoError);
