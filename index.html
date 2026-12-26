@@ -106,7 +106,7 @@ async function resolveRecipePhotos(rows){
       if(direct){signedPhotos.set(String(r.id),direct);return;}
       const path=String(r.image_path||'').trim();
       if(!path)return;
-      const clean=path.replace(/^\\/?recipe-photos\\//,'').replace(/^\\/+/, '');
+      const clean=path.replace(/^\/?recipe-photos\//,'').replace(/^\/+/, '');
       const {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(clean,3600);
       if(!error&&data?.signedUrl)signedPhotos.set(String(r.id),data.signedUrl);
     } catch (photoError) {
