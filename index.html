@@ -250,14 +250,14 @@ function renderDetail(r){
 }
 async function renderAccount(){
   const {data:{user}}=await supabase.auth.getUser();
-  app.innerHTML=\`<div class="panel"><h2>Аккаунт</h2>
-    \${user?\`<p>Вход выполнен: <b>\${esc(user.email||'')}</b></p><button type="button" class="action primary" id="signout">Выйти</button>\`:
-    \`<p class="muted">Войди или создай аккаунт, чтобы добавлять рецепты в общую библиотеку.</p>
+  app.innerHTML=`<div class="panel"><h2>Аккаунт</h2>
+    ${user?`<p>Вход выполнен: <b>${esc(user.email||'')}</b></p><button type="button" class="action primary" id="signout">Выйти</button>`:
+    `<p class="muted">Войди или создай аккаунт, чтобы добавлять рецепты в общую библиотеку.</p>
     <input id="email" type="email" autocomplete="email" placeholder="Электронная почта" style="width:100%;margin:6px 0">
     <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" style="width:100%;margin:6px 0">
     <div class="actions"><button type="button" class="action primary" id="signup">Регистрация</button><button type="button" class="action" id="signin">Войти</button></div>
-    <div id="authstatus" class="notice" style="display:none;margin-top:12px"></div>\`}
-  </div>\`;
+    <div id="authstatus" class="notice" style="display:none;margin-top:12px"></div>`}
+  </div>`;
   if(user){
     document.querySelector('#signout').addEventListener('click',async()=>{
       const {error}=await supabase.auth.signOut();
