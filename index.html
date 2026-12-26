@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4efe5">
-  <meta name="description" content="Моя домашняя кухня — рецепты, кето-каталог и список покупок.">
+  <meta name="theme-color" content="#17251b">
+  <meta name="description" content="Моя кето-кухня — домашние кето-рецепты, питание и список покупок.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>Моя домашняя кухня</title>
+  <title>Моя кето-кухня</title>
   <style>
-    :root{--bg:#f7f3eb;--paper:#fffdf8;--ink:#29352b;--muted:#758071;--green:#55765b;--green2:#e4ecdf;--line:#e7e1d6;--gold:#c89e55;--shadow:0 8px 26px #3a42200d}
+     :root{--bg:#171b14;--paper:#24251f;--ink:#f0f0e8;--muted:#a9ada2;--green:#214d32;--green2:#3d493b;--line:#48483d;--gold:#c7a56a;--shadow:0 8px 26px #0005}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    header{padding:22px 18px 16px;background:linear-gradient(135deg,#e7eddf,#f7f0e2);border-bottom:1px solid var(--line)}
+    header{padding:22px 18px 16px;background:linear-gradient(135deg,#1d2b20,#29271b);border-bottom:1px solid var(--line)}
     .top{max-width:980px;margin:auto}.brand{font-family:Georgia,serif;font-size:28px;font-weight:700;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin-top:3px}
-    nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-    nav button,.chip,.action{border:0;border-radius:999px;padding:10px 14px;background:#f0eee7;color:var(--ink);font-weight:600;white-space:nowrap}
+    nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#201f19;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    nav button,.chip,.action{border:0;border-radius:999px;padding:10px 14px;background:#41433b;color:#e7e9df;font-weight:600;white-space:nowrap}
     nav button.active,.chip.active{background:var(--green);color:white}
     main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
     .tools{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 16px}
@@ -23,10 +23,10 @@
     .chips{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
     .card{background:var(--paper);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:var(--shadow)}
-    .photo{height:132px;background:linear-gradient(135deg,#e5eddf,#f5eddd);display:flex;align-items:center;justify-content:center;font-size:42px;color:#55765b;overflow:hidden}
+    .photo{height:132px;background:linear-gradient(135deg,#263a2b,#383326);display:flex;align-items:center;justify-content:center;font-size:42px;color:#55765b;overflow:hidden}
     .photo img{width:100%;height:100%;object-fit:cover;display:block}
-    .photo.placeholder{background:linear-gradient(135deg,#e7eee1,#f6efdf);border-bottom:1px solid var(--line)}
-    .photo.placeholder span{width:76px;height:76px;border-radius:24px;background:#fffdf8;box-shadow:0 5px 18px #3a422018;display:grid;place-items:center;font-size:38px}
+    .photo.placeholder{background:linear-gradient(135deg,#263a2b,#383326);border-bottom:1px solid var(--line)}
+    .photo.placeholder span{width:76px;height:76px;border-radius:24px;background:#33372e;box-shadow:0 5px 18px #0005;display:grid;place-items:center;font-size:38px}
     .card{transition:transform .18s ease,box-shadow .18s ease}.card:active{transform:scale(.995)}
     .pad{padding:14px}.card h3{margin:0 0 7px;font:700 19px/1.2 Georgia,serif}
     .muted{color:var(--muted);font-size:13px}.stats{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:10px 0}
@@ -35,7 +35,7 @@
     .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin:10px 0}
     .panel h2{font:700 24px Georgia,serif;margin:0 0 10px}.detail-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
     ul,ol{padding-left:22px}.ingredient{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:8px 0}
-    .nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.nutrition div{background:#f4f2eb;border-radius:12px;padding:10px;text-align:center}.nutrition b{display:block;font-size:18px}.nutrition small{color:var(--muted)}
+    .nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.nutrition div{background:#33352e;border-radius:12px;padding:10px;text-align:center}.nutrition b{display:block;font-size:18px}.nutrition small{color:var(--muted)}
     .empty{text-align:center;padding:35px 12px;color:var(--muted)}.notice{background:#fff3d9;border:1px solid #f0dfb8;padding:12px;border-radius:12px;color:#70572a;font-size:13px;margin:12px 0}
     .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1}
     .check{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--line)}.check.done span{text-decoration:line-through;color:var(--muted)}
@@ -44,7 +44,7 @@
   </style>
 </head>
 <body>
-<header><div class="top"><div class="brand">Моя домашняя кухня</div><div class="sub">Домашние рецепты • кето • вкусные идеи каждый день</div></div></header>
+<header><div class="top"><div class="brand">Моя кето-кухня</div><div class="sub">10 домашних кето-рецептов · до 20 г чистых углеводов</div></div></header>
 <nav id="tabs">
   <button class="active" data-tab="recipes">Рецепты</button>
   <button data-tab="keto">Кето</button>
@@ -54,7 +54,7 @@
   <button data-tab="account">Аккаунт</button>
 </nav>
 <main id="app"><div class="empty">Загружаю рецепты…</div></main>
-<footer>Моя домашняя кухня · Версия 1.0</footer>
+<footer>Моя кето-кухня · Версия 2.0</footer>
 <script>
 (function(){
   const app=document.getElementById('app');
@@ -87,7 +87,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6ERYSD0SEdeC7R8zvFp8IA_GWO6v5U7
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const app = document.querySelector('#app');
-let recipes = [], currentTab = 'recipes', searchText = '', selected = null;
+let recipes = [], currentTab = 'keto', searchText = '', selected = null;
 let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'));
 let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
@@ -212,7 +212,7 @@ function render(){
   if(currentTab==='shopping'){renderShopping();return;}
   if(currentTab==='import'){renderImport();return;}
   if(currentTab==='account'){renderAccount();return;}
-  let list = recipes.filter(r => currentTab==='keto' ? r.is_keto && net(r)<=20 : currentTab==='favorites' ? favorites.has(r.id) : true);
+  let list = recipes.filter(r => currentTab==='favorites' ? favorites.has(r.id) && r.is_keto && net(r)<=20 : r.is_keto && net(r)<=20);
   if(searchText) list=list.filter(r=>[r.title_ru,r.description_ru,r.category].join(' ').toLowerCase().includes(searchText.toLowerCase()));
   app.innerHTML = `<div class="tools"><input class="search" id="search" placeholder="Найти блюдо или ингредиент…" value="${esc(searchText)}"><span class="tag">${list.length} рецептов</span></div>
     ${currentTab==='keto'?'<div class="notice">Кето-каталог: не более 20 г чистых углеводов на порцию. Чистые углеводы рассчитаны как общие углеводы минус клетчатка.</div>':''}
