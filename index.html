@@ -757,7 +757,7 @@ async function renderMealPlanner(){
  app.querySelectorAll('[data-meal-delete]').forEach(b=>b.onclick=async()=>{const {error}=await supabase.from('meal_entries').delete().eq('id',b.dataset.mealDelete).eq('user_id',currentUser.id);if(error)alert(error.message);else renderMealPlanner();});
  document.querySelector('#planner-shopping').onclick=()=>{let added=0;entries.forEach(e=>{const r=recipes.find(x=>String(x.id)===String(e.recipe_id));if(!r)return;(r.recipe_ingredients||[]).forEach(i=>{const name=(i.name_ru||i.name||'Ингредиент').trim(),unit=i.unit||'',amount=i.amount==null?'':Number(i.amount)*Number(e.servings||1),existing=shopping.find(x=>x.name.toLowerCase()===name.toLowerCase()&&(x.unit||'').toLowerCase()===unit.toLowerCase()&&!x.done);if(existing&&existing.amount!==''&&amount!=='')existing.amount=Number(existing.amount)+amount;else if(!existing){shopping.push({name,amount,unit,done:false});added++;}});});saveShop();alert('Продукты из меню добавлены. Новых позиций: '+added+'.');currentTab='shopping';render();};
 }
-function renderShopping(){
+async function renderShopping(){
   if(currentUser&&!cloudShoppingListId)await loadCloudShopping();
   app.innerHTML=`<div class="panel"><h2>Список покупок</h2><div class="row"><input id="newitem" placeholder="Добавить продукт"><button class="action primary" id="additem">Добавить</button></div>
   ${shopping.length?shopping.map((x,i)=>`<label class="check ${x.done?'done':''}"><input type="checkbox" data-check="${i}" ${x.done?'checked':''}><span>${esc(x.name)} ${esc(x.amount)} ${esc(x.unit)}</span><button class="action" data-del="${i}">Удалить</button></label>`).join(''):'<div class="empty">Список пока пуст. Открой рецепт и добавь ингредиенты.</div>'}
