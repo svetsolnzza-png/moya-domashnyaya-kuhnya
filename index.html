@@ -40,13 +40,15 @@
     .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1}
     .check{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--line)}.check.done span{text-decoration:line-through;color:var(--muted)}
     footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+    .home-hero{padding:22px;background:linear-gradient(135deg,#203b29,#29291f);border-color:#53634a}.home-hero h2{font-family:Georgia,serif}.home-section{margin:22px 0}.home-section h2{font:700 23px Georgia,serif;margin:0 0 12px}.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.home-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-category{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);min-height:112px}.home-category span{font-size:24px}.home-category b{font-size:15px}.home-category small{color:var(--muted);font-size:11px}.home-tip{padding:17px;border:1px solid var(--line);border-radius:18px;background:#20291f;margin-top:22px}.text-action{border:0;background:transparent;color:#c7d4c3;font-weight:700}.home-hero .tools{margin:14px 0 8px}.home-hero .search{width:100%}@media(min-width:650px){.home-categories{grid-template-columns:repeat(5,minmax(0,1fr))}}
     @media(max-width:520px){.brand{font-size:25px}.nutrition{grid-template-columns:repeat(2,1fr)}main{padding-top:13px}.photo{height:118px}}
   </style>
 </head>
 <body>
 <header><div class="top"><div class="brand">Моя кухня</div><div class="sub">Домашние рецепты · заготовки · закуски · горячие блюда</div></div></header>
 <nav id="tabs">
-  <button class="active" data-tab="keto">Кето</button>
+  <button class="active" data-tab="home">Главная</button>
+  <button data-tab="keto">Кето</button>
   <button data-tab="pp">ПП-рецепты</button>
   <button data-tab="winter">Заготовки на зиму</button>
   <button data-tab="snacks">Закуски</button>
@@ -90,16 +92,16 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6ERYSD0SEdeC7R8zvFp8IA_GWO6v5U7
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const app = document.querySelector('#app');
-let recipes = [], currentTab = 'keto', searchText = '', selected = null;
+let recipes = [], currentTab = 'home', searchText = '', selected = null;
 let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'));
 let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
 let currentUser = null;
 const languageLabels={
-  ru:{brand:'Моя кухня',sub:'Домашние рецепты · заготовки · закуски · горячие блюда',tabs:['Кето','ПП-рецепты','Заготовки на зиму','Закуски','Горячие блюда','Избранное','Покупки','Импорт','Аккаунт'],setting:'Язык интерфейса',hint:'Выбери язык приложения. Настройка сохранится на этом устройстве.',saved:'Язык интерфейса сохранён.'},
-  pl:{brand:'Moja kuchnia',sub:'Domowe przepisy · przetwory · przekąski · dania na gorąco',tabs:['Keto','Przepisy fit','Przetwory na zimę','Przekąski','Dania na gorąco','Ulubione','Zakupy','Import','Konto'],setting:'Język aplikacji',hint:'Wybierz język aplikacji. Ustawienie zostanie zapisane na tym urządzeniu.',saved:'Zapisano język aplikacji.'},
+  ru:{brand:'Моя кухня',sub:'Домашние рецепты · заготовки · закуски · горячие блюда',tabs:['Главная','Кето','ПП-рецепты','Заготовки на зиму','Закуски','Горячие блюда','Избранное','Покупки','Импорт','Аккаунт'],setting:'Язык интерфейса',hint:'Выбери язык приложения. Настройка сохранится на этом устройстве.',saved:'Язык интерфейса сохранён.'},
+  pl:{brand:'Moja kuchnia',sub:'Domowe przepisy · przetwory · przekąski · dania na gorąco',tabs:['Start','Keto','Przepisy fit','Przetwory na zimę','Przekąski','Dania na gorąco','Ulubione','Zakupy','Import','Konto'],setting:'Język aplikacji',hint:'Wybierz język aplikacji. Ustawienie zostanie zapisane na tym urządzeniu.',saved:'Zapisano język aplikacji.'},
   uk:{brand:'Моя кухня',sub:'Домашні рецепти · заготівлі · закуски · гарячі страви',tabs:['Кето','ПП-рецепти','Заготівлі на зиму','Закуски','Гарячі страви','Обране','Покупки','Імпорт','Акаунт'],setting:'Мова інтерфейсу',hint:'Обери мову застосунку. Налаштування збережеться на цьому пристрої.',saved:'Мову інтерфейсу збережено.'},
-  en:{brand:'My Kitchen',sub:'Home recipes · preserves · snacks · hot dishes',tabs:['Keto','Healthy recipes','Winter preserves','Snacks','Hot dishes','Favorites','Shopping','Import','Account'],setting:'App language',hint:'Choose the app language. This setting will be saved on this device.',saved:'App language saved.'}
+  en:{brand:'My Kitchen',sub:'Home recipes · preserves · snacks · hot dishes',tabs:['Home','Keto','Healthy recipes','Winter preserves','Snacks','Hot dishes','Favorites','Shopping','Import','Account'],setting:'App language',hint:'Choose the app language. This setting will be saved on this device.',saved:'App language saved.'}
 };
 let appLanguage=localStorage.getItem('mdk_language')||'ru';
 if(!languageLabels[appLanguage])appLanguage='ru';
@@ -109,7 +111,7 @@ function applyLanguageShell(){
   const brand=document.querySelector('.brand'),sub=document.querySelector('.sub'),footer=document.querySelector('footer');
   if(brand)brand.textContent=t.brand;
   if(sub)sub.textContent=t.sub;
-  if(footer)footer.textContent=t.brand+' · Версия 2.1';
+  if(footer)footer.textContent=t.brand+' · Версия 2.2';
   document.querySelectorAll('nav button[data-tab]').forEach((b,i)=>{if(t.tabs[i])b.textContent=t.tabs[i];});
 }
 const signedPhotos = new Map();
@@ -251,6 +253,24 @@ function render(){
   if(currentTab==='shopping'){renderShopping();return;}
   if(currentTab==='import'){renderImport();return;}
   if(currentTab==='account'){renderAccount();return;}
+  if(currentTab==='home'){
+    const featured=recipes.slice(0,4);
+    const categoryTiles=[['keto','🥑','Кето','До 20 г чистых углеводов'],['pp','🥗','ПП-рецепты','Сбалансированные блюда'],['winter','🫙','Заготовки','Домашние запасы'],['snacks','🍅','Закуски','Идеи для перекуса'],['hot','🍲','Горячие блюда','Обеды и ужины']];
+    app.innerHTML=`<section class="home-hero panel"><div class="tag">ТВОЯ ДОМАШНЯЯ КУХНЯ</div><h2 style="font-size:30px;margin:12px 0 8px">Что приготовим сегодня?</h2><p class="muted">Ищи по названию или продуктам, выбирай рецепт и собирай список покупок.</p><div class="tools"><input class="search" id="home-search" placeholder="Например: курица, сыр, кабачок…"><button class="action primary" id="home-find">Найти</button></div><div class="actions"><button class="action primary" id="home-import">＋ Добавить рецепт</button><button class="action" id="home-shopping">🛒 Список покупок</button></div></section>
+    <div class="home-section"><h2>Категории</h2><div class="home-categories">${categoryTiles.map(c=>`<button class="home-category" data-go-tab="${c[0]}"><span>${c[1]}</span><b>${c[2]}</b><small>${c[3]}</small></button>`).join('')}</div></div>
+    <div class="home-section"><div class="home-section-head"><h2>Попробуй сегодня</h2><button class="text-action" id="home-all">Все рецепты →</button></div><section class="grid">${featured.length?featured.map(card).join(''):'<div class="empty">Рецепты скоро появятся.</div>'}</section></div>
+    <div class="home-tip"><b>✨ Идея дня</b><p>Напиши, какие продукты есть дома — и подбери блюдо из того, что уже есть.</p><button class="action" id="home-ai">Подобрать по продуктам</button></div>`;
+    document.querySelector('#home-find').onclick=()=>{searchText=document.querySelector('#home-search').value.trim();currentTab='keto';render();};
+    document.querySelector('#home-search').onkeydown=e=>{if(e.key==='Enter')document.querySelector('#home-find').click();};
+    document.querySelector('#home-import').onclick=()=>{currentTab='import';render();};
+    document.querySelector('#home-shopping').onclick=()=>{currentTab='shopping';render();};
+    document.querySelector('#home-all').onclick=()=>{currentTab='keto';render();};
+    document.querySelector('#home-ai').onclick=()=>{currentTab='import';render();};
+    app.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.goTab;render();});
+    app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{selected=recipes.find(r=>String(r.id)===b.dataset.open);render();});
+    app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);saveFav();render();});
+    return;
+  }
   let list = recipes.filter(r => {
     if(currentTab==='favorites') return favorites.has(r.id) && r.is_keto && net(r)<=20;
     if(currentTab==='pp') return !r.is_keto;
@@ -259,7 +279,7 @@ function render(){
     if(currentTab==='hot') return r.category==='dinner' || r.category==='hot';
     return r.is_keto && net(r)<=20;
   });
-  if(searchText) list=list.filter(r=>[r.title_ru,r.description_ru,r.category].join(' ').toLowerCase().includes(searchText.toLowerCase()));
+  if(searchText) list=list.filter(r=>[r.title_ru,r.title_uk,r.title_pl,r.description_ru,r.description_uk,r.description_pl,r.category,...(r.recipe_ingredients||[]).flatMap(i=>[i.name_ru,i.name_uk,i.name_pl,i.name])].filter(Boolean).join(' ').toLowerCase().includes(searchText.toLowerCase()));
   app.innerHTML = `<div class="tools"><input class="search" id="search" placeholder="Найти блюдо или ингредиент…" value="${esc(searchText)}"><span class="tag">${list.length} рецептов</span></div>
     ${currentTab==='keto'?'<div class="notice">Кето-каталог: не более 20 г чистых углеводов на порцию.</div>':currentTab==='winter'?'<div class="notice">Здесь будут собраны домашние заготовки на зиму.</div>':currentTab==='snacks'?'<div class="notice">Лёгкие закуски и блюда для подачи.</div>':currentTab==='hot'?'<div class="notice">Сытные горячие блюда для обеда и ужина.</div>':''}
     <section class="grid">${list.length?list.map(card).join(''):'<div class="empty">Пока здесь нет рецептов.</div>'}</section>`;
