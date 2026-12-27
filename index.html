@@ -484,11 +484,9 @@ async function renderAccount(){
           const path='ordinary/'+slug+'.'+ext;
           const {error:uploadError}=await supabase.storage.from('recipe-photos').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg',cacheControl:'3600'});
           if(uploadError)throw uploadError;
-          const {data:recipeRows,error:findError}=await supabase.from('recipes').select('id').eq('slug',slug).limit(1);
-          if(findError)throw findError;
-          if(!recipeRows?.length)throw new Error('Рецепт не найден в базе');
-          const {error:updateError}=await supabase.from('recipes').update({image_path:path}).eq('id',recipeRows[0].id);
-          if(updateError)throw updateError;
+          const {data:linked,error:linkError}=await supabase.rpc('set_ordinary_recipe_image',{p_slug:slug,p_path:path});
+          if(linkError)throw linkError;
+          if(!linked)throw new Error('Рецепт не найден или фотография не привязана');
           done++;
           status.textContent='Загружено и привязано: '+done+' из 12. Последний файл: '+file.name;
         }catch(error){errors.push(slug+': '+(error?.message||String(error)));status.textContent='Обработано '+(done+errors.length)+' из 12…';}
