@@ -853,7 +853,8 @@ async function renderMealPlanner(){
    const inserts=[];
    for(const date of daysList)for(const type of mealTypes){
      if(occupied.has(date+'|'+type))continue;
-     const pool=(pools[type]&&pools[type].length?pools[type]:available).slice();
+     const pool=(pools[type]||[]).slice();
+     if(!pool.length)continue;
      const fresh=pool.filter(r=>!recentByType[type].includes(r.id));
      const candidates=(fresh.length?fresh:pool).slice().sort(()=>Math.random()-.5);
      const recipe=candidates[0];
@@ -865,7 +866,7 @@ async function renderMealPlanner(){
    if(!inserts.length){alert('Все завтраки, обеды и ужины этой недели уже заполнены.');return;}
    const {error}=await supabase.from('meal_entries').insert(inserts);
    if(error){alert('Не удалось создать меню: '+error.message);return;}
-   alert('Готово! Добавлено блюд: '+inserts.length+'. Подобраны завтраки, обеды и ужины из обычных и кето-рецептов. Уже заполненные приёмы сохранены.');
+   alert('Готово! Добавлено блюд: '+inserts.length+'. Автоподбор использовал только подходящие категории с заполненным КБЖУ; неподходящие категории пропущены. Уже заполненные приёмы сохранены.');
    renderMealPlanner();
  };
  document.querySelector('#planner-add').onclick=async()=>{const r=recipes.find(x=>String(x.id)===document.querySelector('#planner-recipe').value),servings=Number(document.querySelector('#planner-servings').value);if(!r||!Number.isFinite(servings)||servings<=0){alert('Проверь рецепт и количество порций.');return;}const date=document.querySelector('#planner-date').value,type=document.querySelector('#planner-type').value;const values={user_id:currentUser.id,recipe_id:r.id,eaten_at:date+'T12:00:00',meal_type:type,servings,calories:r.calories==null?null:Number(r.calories)*servings,protein_g:r.protein_g==null?null:Number(r.protein_g)*servings,fat_g:r.fat_g==null?null:Number(r.fat_g)*servings,carbs_g:r.carbs_g==null?null:Number(r.carbs_g)*servings,fiber_g:r.fiber_g==null?null:Number(r.fiber_g)*servings};const {error}=await supabase.from('meal_entries').insert(values);if(error){alert('Не удалось сохранить: '+error.message);return;}renderMealPlanner();};
