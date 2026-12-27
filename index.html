@@ -366,7 +366,7 @@ function render(){
     if(currentTab==='pp') return !!r.is_pp;
     if(currentTab==='winter') return r.category==='preserves' || r.category==='winter_preparations';
     if(currentTab==='snacks') return r.category==='snack' || r.category==='salad' || r.category==='appetizer';
-    if(currentTab==='hot') return r.category==='dinner' || r.category==='hot';
+    if(currentTab==='hot') return r.category==='dinner' || r.category==='hot' || r.category==='soup';
     return r.is_keto && net(r)<=20;
   });
   if(searchText) list=list.filter(r=>[localized(r,'title'),localized(r,'description'),r.category,...(r.recipe_ingredients||[]).map(i=>ingredientName(i))].filter(Boolean).join(' ').toLowerCase().includes(searchText.toLowerCase()));
