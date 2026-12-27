@@ -740,7 +740,6 @@ async function renderImport(){
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   setMode('photo');
 }
-async 
 async function renderMealPlanner(){
  const auth=await supabase.auth.getUser();currentUser=auth.data?.user||null;
  if(!currentUser){app.innerHTML='<div class="panel"><h2>Моё меню</h2><p class="muted">Войди в аккаунт, чтобы сохранять меню на неделю.</p><button class="action primary" id="planner-login">Перейти в аккаунт</button></div>';document.querySelector('#planner-login').onclick=()=>{currentTab='account';render();};return;}
