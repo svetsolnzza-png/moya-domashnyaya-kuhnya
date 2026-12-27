@@ -230,6 +230,13 @@ async function loadRecipes(){
   try {
     const authResult=await supabase.auth.getUser();
     currentUser=authResult.data?.user||null;
+    if(currentUser?.id==='c5b97878-2821-4bd8-a42a-0532e7729996'){
+      try{
+        const migration=await supabase.functions.invoke('migrate-recipe-photos',{body:{}});
+        if(migration.error)console.warn('Перенос фотографий:',migration.error);
+        else console.info('Перенос фотографий:',migration.data);
+      }catch(photoMigrationError){console.warn('Перенос фотографий временно недоступен:',photoMigrationError);}
+    }
     const query = supabase.from('recipes').select('*, recipe_ingredients(*)').eq('is_public',true).order('title_ru');
     const result = await Promise.race([
       query,
