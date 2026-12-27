@@ -363,7 +363,7 @@ function render(){
   let list = recipes.filter(r => {
     if(currentTab==='favorites') return favorites.has(String(r.id));
     if(currentTab==='all') return true;
-    if(currentTab==='pp') return !r.is_keto;
+    if(currentTab==='pp') return !!r.is_pp;
     if(currentTab==='winter') return r.category==='preserves' || r.category==='winter_preparations';
     if(currentTab==='snacks') return r.category==='snack' || r.category==='salad' || r.category==='appetizer';
     if(currentTab==='hot') return r.category==='dinner' || r.category==='hot';
