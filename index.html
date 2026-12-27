@@ -230,7 +230,7 @@ async function loadRecipes(){
   try {
     const authResult=await supabase.auth.getUser();
     currentUser=authResult.data?.user||null;
-    if(currentUser?.id==='c5b97878-2821-4bd8-a42a-0532e7729996'){
+    if(currentUser){
       try{
         const migration=await supabase.functions.invoke('migrate-recipe-photos',{body:{}});
         if(migration.error)console.warn('Перенос фотографий:',migration.error);
