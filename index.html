@@ -28,6 +28,7 @@
     .card:hover .photo img{transform:scale(1.025);filter:saturate(.96) contrast(1.05) brightness(.98)}
     .photo:after{content:"";position:absolute;inset:auto 0 0;height:24%;background:linear-gradient(transparent,#171b1422);pointer-events:none}
     .photo.placeholder{background:linear-gradient(135deg,#263a2b,#383326);border-bottom:1px solid var(--line)}
+    .photo.placeholder .photo-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;color:#c8d3c3;text-align:center}.photo.placeholder .photo-fallback b{font-size:42px}.photo.placeholder .photo-fallback small{font:500 12px Arial,sans-serif;letter-spacing:.02em}
     .photo.placeholder span{width:76px;height:76px;border-radius:24px;background:#33372e;box-shadow:0 5px 18px #0005;display:grid;place-items:center;font-size:38px}
     .card{transition:transform .18s ease,box-shadow .18s ease}.card:active{transform:scale(.995)}
     .pad{padding:14px}.card h3{margin:0 0 7px;font:700 19px/1.2 Georgia,serif}
@@ -267,7 +268,7 @@ function card(r){
   const img = photo(r);
   const ingredients = r.recipe_ingredients || [];
   return `<article class="card">
-    <div class="photo ${img?'':'placeholder'}">${img?`<img src="${esc(img)}" alt="${esc(title(r))}" loading="lazy" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<span>Фото временно недоступно</span>'">`:`<span>${placeholder(r)}</span>`}</div>
+    <div class="photo ${img?'':'placeholder'}">${img?`<img src="${esc(img)}" alt="${esc(title(r))}" loading="lazy" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<div class=&quot;photo-fallback&quot;><b>🍽️</b><small>Фото скоро появится</small></div>'">`:`<span>${placeholder(r)}</span>`}</div>
     <div class="pad">
       ${r.is_keto?'<span class="tag">КЕТО · до 20 г чистых углеводов</span>':''}
       <h3>${esc(title(r))}</h3>
