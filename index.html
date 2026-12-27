@@ -460,9 +460,32 @@ async function renderImport(){
     mode=next;
     draft=null;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
-    if(mode==='link') form.innerHTML='<p class="muted">Вставь ссылку — приложение попробует получить текст публичной публикации Facebook или Instagram. Если Meta не отдаст рецепт, можно сразу загрузить скриншот ниже.</p><label class="muted">Ссылка на источник</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px"><label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select><button class="action" id="fetchlink" style="width:100%">Получить публикацию автоматически</button><div id="linkstatus" class="muted" style="margin:8px 0"></div><label class="muted">Если рецепт не удалось получить — выбери фото или скриншот из галереи</label><input id="recipeimage" type="file" accept="image/*" style="width:100%;margin:6px 0 12px"><p class="muted">Откроется выбор фотографий и файлов на устройстве.</p><div id="ocrstatus" class="muted"></div><label class="muted">Текст рецепта (можно исправить)</label><textarea id="importtext" rows="9" placeholder="Текст появится автоматически или после распознавания фото…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Проверить и продолжить</button>';
-    if(mode==='photo') form.innerHTML='<h3 style="margin:8px 0">Шаг 1. Выбери фото рецепта</h3><input id="recipeimage" type="file" accept="image/*" style="width:100%;margin:8px 0 12px"><p class="muted">Подойдёт фотография, скриншот или сохранённая картинка. Текст распознается автоматически.</p><div id="ocrstatus" class="muted" aria-live="polite"></div><details style="margin-top:12px"><summary class="muted">Не получилось распознать? Вставить текст вручную</summary><textarea id="importtext" rows="7" placeholder="Вставь сюда текст рецепта…" style="width:100%;margin:8px 0"></textarea><button class="action primary" id="prepare" style="width:100%">Продолжить</button></details>';
+    if(mode==='link') form.innerHTML='<p class="muted">Вставь ссылку — приложение попробует получить текст публичной публикации Facebook или Instagram. Если Meta не отдаст рецепт, можно сразу загрузить скриншот ниже.</p><label class="muted">Ссылка на источник</label><input id="sourceurl" type="url" placeholder="https://…" style="width:100%;margin:6px 0 12px"><label class="muted">Платформа</label><select id="platform" style="width:100%;margin:6px 0 12px"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Pinterest</option><option>Другая</option></select><button class="action" id="fetchlink" style="width:100%">Получить публикацию автоматически</button><div id="linkstatus" class="muted" style="margin:8px 0"></div><label class="muted">Если рецепт не удалось получить — выбери фото или скриншот из галереи</label><input id="recipeimage" type="file" accept="image/*" style="width:100%;margin:6px 0 12px"><p class="muted">Откроется выбор фотографий и файлов на устройстве.</p><div id="ocrstatus" class="muted"></div><label class="muted">Текст рецепта (можно исправить)</label><textarea id="importtext" rows="9" placeholder="Текст появится автоматически или после распознавания фото…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="aiassist" style="width:100%;margin:8px 0">✨ Помощь ИИ: оформить рецепт</button><button class="action" id="prepare" style="width:100%">Продолжить</button>';
+    if(mode==='photo') form.innerHTML='<h3 style="margin:8px 0">Шаг 1. Выбери фото рецепта</h3><input id="recipeimage" type="file" accept="image/*" style="width:100%;margin:8px 0 12px"><p class="muted">Подойдёт фотография, скриншот или сохранённая картинка. Текст распознается автоматически.</p><div id="ocrstatus" class="muted" aria-live="polite"></div><button class="action primary" id="aiassist" style="width:100%;margin:8px 0">✨ Помощь ИИ: оформить рецепт</button><details style="margin-top:12px"><summary class="muted">Не получилось распознать? Вставить текст вручную</summary><textarea id="importtext" rows="7" placeholder="Вставь сюда текст рецепта…" style="width:100%;margin:8px 0"></textarea><button class="action primary" id="prepare" style="width:100%">Продолжить</button></details>';
     if(mode==='manual') form.innerHTML='<label class="muted">Название блюда</label><input id="manualtitle" placeholder="Например, курица в сливочном соусе" style="width:100%;margin:6px 0 12px"><label class="muted">Ингредиенты — каждый с новой строки</label><textarea id="importingredients" rows="7" placeholder="Курица — 500 г&#10;Сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea><label class="muted">Приготовление</label><textarea id="importsteps" rows="6" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Проверить рецепт</button>';
+    async function runRecipeAI(autoContinue=false){
+      const area=document.querySelector('#importtext');
+      const status=document.querySelector('#ocrstatus')||document.querySelector('#linkstatus');
+      const button=document.querySelector('#aiassist');
+      const raw=area&&area.value.trim();
+      if(!raw){if(status)status.textContent='Сначала добавь текст рецепта или выбери фото.';return;}
+      if(button){button.disabled=true;button.textContent='ИИ разбирает рецепт…';}
+      if(status)status.textContent='ИИ выделяет название, ингредиенты и шаги приготовления…';
+      try{
+        const {data,error}=await supabase.functions.invoke('recipe-ai-assist',{body:{text:raw}});
+        if(error)throw error;
+        if(!data||!data.ok||!data.recipe)throw new Error(data&&data.error?data.error:'Не удалось обработать рецепт.');
+        const r=data.recipe;
+        const lines=[r.title||'Домашний рецепт','Ингредиенты:',...(r.ingredients||[]).map(x=>(x.amount===null?'':String(x.amount).replace('.',',')+' ')+(x.unit?x.unit+' ':'')+x.name),'Приготовление:',r.instructions||''];
+        area.value=lines.join('\n').trim();
+        if(status)status.textContent='ИИ подготовил рецепт. Проверь распознанные количества и шаги.';
+        if(autoContinue)document.querySelector('#prepare')?.click();
+      }catch(e){
+        if(status)status.textContent='Помощь ИИ недоступна: '+(e&&e.message?e.message:String(e))+' Можно продолжить обычным способом.';
+      }finally{if(button){button.disabled=false;button.textContent='✨ Помощь ИИ: оформить рецепт';}}
+    }
+    const aiButton=document.querySelector('#aiassist');
+    if(aiButton)aiButton.onclick=()=>runRecipeAI(true);
     const fetchLinkButton=document.querySelector('#fetchlink');
     if(fetchLinkButton) fetchLinkButton.onclick=async()=>{
       const source=document.querySelector('#sourceurl').value.trim();
@@ -509,8 +532,8 @@ async function renderImport(){
         try{const result=await worker.recognize(file);area.value=(result.data.text||'').trim();}
         finally{await worker.terminate();}
         if(area.value){
-          status.textContent='Фото распознано. Автоматически разбираю рецепт…';
-          document.querySelector('#prepare').click();
+          status.textContent='Фото распознано. Передаю рецепт ИИ для оформления…';
+          await runRecipeAI(true);
         }else status.textContent='Текст не найден. Попробуй более чёткое фото, чтобы весь рецепт был виден.';
       }catch(error){status.textContent='Ошибка распознавания: '+(error&&error.message?error.message:String(error));}
     };
