@@ -696,7 +696,7 @@ async function renderImport(){
         raw=document.querySelector('#importingredients').value.trim();
         const steps=document.querySelector('#importsteps').value.trim();
         if(!raw){alert('Добавь ингредиенты.');return;}
-        draft={title:titleValue||'Домашний рецепт',instructions:steps,sourceUrl:null,description:null,servings:2,ingredients:parseIngredientLines(raw),rawText:raw};
+        draft={title:titleValue||'Домашний рецепт',instructions:steps,sourceUrl:null,description:null,servings:2,isPp:false,isKeto:false,ingredients:parseIngredientLines(raw),rawText:raw};
       }else{
         raw=document.querySelector('#importtext').value.trim();
         if(!raw){alert('Добавь текст рецепта или распознай фотографию.');return;}
@@ -707,7 +707,7 @@ async function renderImport(){
           description='Источник ('+document.querySelector('#platform').value+'): '+sourceUrl;
         }
         const parsed=parseRecipeText(raw);
-        draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,ingredients:parsed.ingredients,rawText:raw};
+        draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,ingredients:parsed.ingredients,rawText:raw};
       }
       if(!draft.ingredients.length){alert('Не удалось найти ингредиенты с количеством. Добавь строки в формате «Курица — 500 г» или выбери режим «Вручную».');return;}
       renderImportPreview();
@@ -741,7 +741,7 @@ async function renderImport(){
   }
   function renderImportPreview(){
     const ingredientRows=draft.ingredients.map((item,i)=>'<div class="panel" style="padding:12px;margin:8px 0"><div class="row"><input data-name="'+i+'" value="'+esc(item.name)+'" aria-label="Название ингредиента" style="flex:2"><input data-amount="'+i+'" type="number" min="0" step="any" value="'+item.amount+'" aria-label="Количество" style="width:90px"><select data-unit="'+i+'" aria-label="Единица"><option '+(item.unit==='г'?'selected':'')+'>г</option><option '+(item.unit==='кг'?'selected':'')+'>кг</option><option '+(item.unit==='мл'?'selected':'')+'>мл</option><option '+(item.unit==='л'?'selected':'')+'>л</option><option value="шт." '+(item.unit==='шт.'||item.unit==='шт'?'selected':'')+'>шт.</option><option '+(item.unit==='ст. л.'?'selected':'')+'>ст. л.</option><option '+(item.unit==='ч. л.'?'selected':'')+'>ч. л.</option></select></div><div class="row" style="margin-top:8px"><button class="action" data-search="'+i+'">Найти КБЖУ</button><span class="muted" id="matchstatus-'+i+'">'+(item.match?'Выбран продукт: '+esc(item.match.product_name||'продукт'):'Продукт не выбран')+'</span></div><div id="matches-'+i+'"></div></div>').join('');
-    form.innerHTML='<div class="panel"><h3>Проверь рецепт перед публикацией</h3><label class="muted">Название блюда</label><input id="drafttitle" value="'+esc(draft.title)+'" style="width:100%;margin:6px 0 12px"><label class="muted">Порций</label><input id="draftservings" type="number" min="1" max="100" value="'+draft.servings+'" style="width:100%;margin:6px 0 12px"><h3>Ингредиенты и КБЖУ</h3><p class="muted">Для каждого ингредиента найди подходящий продукт и выбери совпадение. Значения берутся из Open Food Facts на 100 г; для расчёта нужны граммы или килограммы.</p>'+ingredientRows+'<div id="nutritionresult" class="notice">КБЖУ пока не рассчитано. Выбери продукт для каждого ингредиента.</div><label class="check" style="margin:8px 0"><input type="checkbox" id="draftketo"><span>Добавить в кето-каталог (не более 20 г чистых углеводов на порцию)</span></label><label class="muted">Приготовление</label><textarea id="draftsteps" rows="7" style="width:100%;margin:6px 0 12px">'+esc(draft.instructions)+'</textarea><button class="action primary" id="saveresult" style="width:100%">Опубликовать рецепт</button><button class="action" id="backedit" style="width:100%;margin-top:8px">Назад к импорту</button></div>';
+    form.innerHTML='<div class="panel"><h3>Проверь рецепт перед публикацией</h3><label class="muted">Название блюда</label><input id="drafttitle" value="'+esc(draft.title)+'" style="width:100%;margin:6px 0 12px"><label class="muted">Порций</label><input id="draftservings" type="number" min="1" max="100" value="'+draft.servings+'" style="width:100%;margin:6px 0 12px"><h3>Ингредиенты и КБЖУ</h3><p class="muted">Для каждого ингредиента найди подходящий продукт и выбери совпадение. Значения берутся из Open Food Facts на 100 г; для расчёта нужны граммы или килограммы.</p>'+ingredientRows+'<div id="nutritionresult" class="notice">КБЖУ пока не рассчитано. Выбери продукт для каждого ингредиента.</div><label class="check" style="margin:8px 0"><input type="checkbox" id="draftpp"><span>Добавить в каталог ПП-рецептов</span></label><label class="check" style="margin:8px 0"><input type="checkbox" id="draftketo"><span>Добавить в кето-каталог (не более 20 г чистых углеводов на порцию)</span></label><label class="muted">Приготовление</label><textarea id="draftsteps" rows="7" style="width:100%;margin:6px 0 12px">'+esc(draft.instructions)+'</textarea><button class="action primary" id="saveresult" style="width:100%">Опубликовать рецепт</button><button class="action" id="backedit" style="width:100%;margin-top:8px">Назад к импорту</button></div>';
     draft.ingredients.forEach((item,i)=>{
       document.querySelector('[data-name="'+i+'"]').onchange=e=>{item.name=e.target.value.trim();item.match=null;updateNutritionSummary();};
       document.querySelector('[data-amount="'+i+'"]').onchange=e=>{item.amount=Number(e.target.value);updateNutritionSummary();};
@@ -751,8 +751,10 @@ async function renderImport(){
     document.querySelector('#drafttitle').onchange=e=>draft.title=e.target.value.trim();
     document.querySelector('#draftservings').onchange=e=>{draft.servings=Math.max(1,Math.min(100,Number(e.target.value)||1));updateNutritionSummary();};
     document.querySelector('#draftsteps').onchange=e=>draft.instructions=e.target.value;
+    document.querySelector('#draftpp').checked=!!draft.isPp;
+    document.querySelector('#draftpp').onchange=e=>{draft.isPp=e.target.checked;if(draft.isPp){draft.isKeto=false;document.querySelector('#draftketo').checked=false;}};
     document.querySelector('#draftketo').checked=!!draft.isKeto;
-    document.querySelector('#draftketo').onchange=e=>{draft.isKeto=e.target.checked;};
+    document.querySelector('#draftketo').onchange=e=>{draft.isKeto=e.target.checked;if(draft.isKeto){draft.isPp=false;document.querySelector('#draftpp').checked=false;}};
     document.querySelector('#backedit').onclick=()=>setMode(mode);
     document.querySelector('#saveresult').onclick=saveDraft;
     updateNutritionSummary();
@@ -811,12 +813,13 @@ async function renderImport(){
     const hasNutrition=!!draft.nutrition&&draft.ingredients.every(x=>x.match&&['г','кг'].includes(x.unit));
     if(!draft.title||!draft.ingredients.length){alert('Добавь название и ингредиенты.');return;}
     if(!draft.instructions){alert('Добавь способ приготовления.');return;}
+    if(draft.isKeto&&draft.isPp){alert('Рецепт нельзя одновременно добавить в ПП- и кето-каталог.');return;}
     if(draft.isKeto&&(!hasNutrition||Math.max(0,draft.nutrition.carbs-draft.nutrition.fiber)>20)){alert('Для кето-каталога сначала рассчитай КБЖУ всех ингредиентов и проверь, что чистых углеводов не более 20 г на порцию.');return;}
     const btn=document.querySelector('#saveresult');btn.disabled=true;btn.textContent='Публикую…';
     try{
       const n=hasNutrition?draft.nutrition:null;
       const {data:created,error}=await supabase.from('recipes').insert({
-        owner_id:user.id,is_public:true,is_keto:!!draft.isKeto,category:'other',
+        owner_id:user.id,is_public:true,is_keto:!!draft.isKeto,is_pp:!!draft.isPp,category:'other',
         title_ru:draft.title,description_ru:draft.description,instructions_ru:draft.instructions,
         servings:draft.servings,
         calories:n?Number(n.calories.toFixed(1)):null,
@@ -831,7 +834,7 @@ async function renderImport(){
       const {error:ingredientError}=await supabase.from('recipe_ingredients').insert(rows);
       if(ingredientError){await supabase.from('recipes').delete().eq('id',created.id);throw ingredientError;}
       alert(hasNutrition?'Рецепт опубликован. КБЖУ рассчитано ориентировочно по выбранным продуктам.':'Рецепт опубликован без КБЖУ: для всех ингредиентов не было подтверждённых данных в базе.');
-      await loadRecipes();currentTab=draft.isKeto?'keto':'pp';render();
+      await loadRecipes();currentTab=draft.isKeto?'keto':draft.isPp?'pp':'all';render();
     }catch(error){alert('Не удалось опубликовать рецепт: '+(error&&error.message?error.message:String(error)));btn.disabled=false;btn.textContent='Опубликовать рецепт';}
   }
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
