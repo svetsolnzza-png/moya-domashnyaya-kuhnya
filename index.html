@@ -708,7 +708,7 @@ async function renderImport(){
           sourceUrl=document.querySelector('#sourceurl').value.trim();
           if(!sourceUrl){alert('Вставь ссылку на источник.');return;}
           try{new URL(sourceUrl);}catch{alert('Проверь ссылку: нужен полный адрес https://…');return;}
-          description='Источник ('+document.querySelector('#platform').value+'): '+sourceUrl;
+          description='Источник: '+sourceUrl;
         }
         const parsed=parseRecipeText(raw);
         draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,ingredients:parsed.ingredients,rawText:raw};
