@@ -156,8 +156,9 @@ async function loadCloudShopping(){
     cloudShoppingListId=list.id;
     const {data:items,error:itemError}=await supabase.from('shopping_list_items').select('name,amount,unit,is_purchased').eq('list_id',cloudShoppingListId).order('created_at');
     if(itemError)throw itemError;
-    shopping=(items||[]).map(x=>({name:x.name,amount:x.amount??'',unit:x.unit||'',done:!!x.is_purchased}));
-    localStorage.setItem('mdk_shopping',JSON.stringify(shopping));
+    const cloudItems=(items||[]).map(x=>({name:x.name,amount:x.amount??'',unit:x.unit||'',done:!!x.is_purchased}));
+    if(cloudItems.length){shopping=cloudItems;localStorage.setItem('mdk_shopping',JSON.stringify(shopping));}
+    else if(shopping.length){const snapshot=shopping.map(x=>({list_id:cloudShoppingListId,name:String(x.name||'').trim(),amount:x.amount===''||x.amount==null?null:Number(x.amount),unit:x.unit||null,is_purchased:!!x.done})).filter(x=>x.name);if(snapshot.length){const {error:migrateError}=await supabase.from('shopping_list_items').insert(snapshot);if(migrateError)throw migrateError;}}
   }catch(e){console.warn('Облачный список покупок недоступен, использую список на устройстве:',e.message);}
 }
 
