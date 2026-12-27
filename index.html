@@ -96,7 +96,7 @@ let recipes = [], currentTab = 'home', searchText = '', selected = null;
 let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'));
 let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
-let currentUser = null;
+let currentUser = null, cloudShoppingListId = null, shoppingSyncQueue = Promise.resolve();
 const languageLabels={
   ru:{brand:'Моя кухня',sub:'Домашние рецепты · заготовки · закуски · горячие блюда',tabs:['Главная','Кето','ПП-рецепты','Заготовки на зиму','Закуски','Горячие блюда','Избранное','Покупки','Импорт','Аккаунт'],setting:'Язык интерфейса',hint:'Выбери язык приложения. Настройка сохранится на этом устройстве.',saved:'Язык интерфейса сохранён.'},
   pl:{brand:'Moja kuchnia',sub:'Domowe przepisy · przetwory · przekąski · dania na gorąco',tabs:['Start','Keto','Przepisy fit','Przetwory na zimę','Przekąski','Dania na gorąco','Ulubione','Zakupy','Import','Konto'],setting:'Język aplikacji',hint:'Wybierz język aplikacji. Ustawienie zostanie zapisane na tym urządzeniu.',saved:'Zapisano język aplikacji.'},
@@ -136,7 +136,30 @@ const placeholder = r => {
 };
 const photo = r => (signedPhotos.get(String(r.id)) || r.image_url || r.photo_url || r.cover_image || '');
 const saveFav = () => localStorage.setItem('mdk_favorites', JSON.stringify([...favorites]));
-const saveShop = () => localStorage.setItem('mdk_shopping', JSON.stringify(shopping));
+const saveShop = () => {
+  localStorage.setItem('mdk_shopping', JSON.stringify(shopping));
+  if(currentUser&&cloudShoppingListId){
+    const snapshot=shopping.map(x=>({name:String(x.name||'').trim(),amount:x.amount===''||x.amount==null?null:Number(x.amount),unit:x.unit||null,is_purchased:!!x.done})).filter(x=>x.name);
+    shoppingSyncQueue=shoppingSyncQueue.then(async()=>{
+      const {error:delError}=await supabase.from('shopping_list_items').delete().eq('list_id',cloudShoppingListId);
+      if(delError)throw delError;
+      if(snapshot.length){const {error}=await supabase.from('shopping_list_items').insert(snapshot.map(x=>({...x,list_id:cloudShoppingListId})));if(error)throw error;}
+    }).catch(e=>console.warn('Не удалось синхронизировать список покупок:',e.message));
+  }
+};
+async function loadCloudShopping(){
+  if(!currentUser)return;
+  try{
+    let {data:list,error}=await supabase.from('shopping_lists').select('id').eq('user_id',currentUser.id).order('created_at',{ascending:true}).limit(1).maybeSingle();
+    if(error)throw error;
+    if(!list){const created=await supabase.from('shopping_lists').insert({user_id:currentUser.id,title:'Список покупок'}).select('id').single();if(created.error)throw created.error;list=created.data;}
+    cloudShoppingListId=list.id;
+    const {data:items,error:itemError}=await supabase.from('shopping_list_items').select('name,amount,unit,is_purchased').eq('list_id',cloudShoppingListId).order('created_at');
+    if(itemError)throw itemError;
+    shopping=(items||[]).map(x=>({name:x.name,amount:x.amount??'',unit:x.unit||'',done:!!x.is_purchased}));
+    localStorage.setItem('mdk_shopping',JSON.stringify(shopping));
+  }catch(e){console.warn('Облачный список покупок недоступен, использую список на устройстве:',e.message);}
+}
 
 const fallbackRecipePhotos = [
   {match:['говяжьи фрикадельки'],prefix:'01_'},
@@ -303,7 +326,16 @@ function renderDetail(r){
   </div>`;
   document.querySelector('#back').onclick=()=>{selected=null;render();};
   document.querySelector('#fav').onclick=()=>{favorites.has(r.id)?favorites.delete(r.id):favorites.add(r.id);saveFav();renderDetail(r);};
-  document.querySelector('#addshop').onclick=()=>{ingredients.forEach(i=>shopping.push({name:i.name_ru||i.name||'Ингредиент',amount:i.amount||'',unit:i.unit||'',done:false}));saveShop();alert('Ингредиенты добавлены в список покупок.');};
+  document.querySelector('#addshop').onclick=()=>{
+    let added=0;
+    ingredients.forEach(i=>{
+      const name=(i.name_ru||i.name||'Ингредиент').trim(),unit=(i.unit||'').trim();
+      const existing=shopping.find(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&(x.unit||'').toLocaleLowerCase()===unit.toLocaleLowerCase()&&!x.done);
+      if(existing&&Number.isFinite(Number(existing.amount))&&Number.isFinite(Number(i.amount))&&existing.amount!==''&&i.amount!==null){existing.amount=Number(existing.amount)+Number(i.amount);}
+      else if(!existing){shopping.push({name,amount:i.amount??'',unit,done:false});added++;}
+    });
+    saveShop();alert('Список обновлён. Новых позиций: '+added+'. Повторяющиеся продукты объединены, если совпадают единицы измерения.');
+  };
   const deleteButton=document.querySelector('#deleterecipe');if(deleteButton)deleteButton.onclick=()=>deleteRecipe(r.id);
 }
 async function renderAccount(){
@@ -704,7 +736,8 @@ async function renderImport(){
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   setMode('photo');
 }
-function renderShopping(){
+async function renderShopping(){
+  if(currentUser&&!cloudShoppingListId)await loadCloudShopping();
   app.innerHTML=`<div class="panel"><h2>Список покупок</h2><div class="row"><input id="newitem" placeholder="Добавить продукт"><button class="action primary" id="additem">Добавить</button></div>
   ${shopping.length?shopping.map((x,i)=>`<label class="check ${x.done?'done':''}"><input type="checkbox" data-check="${i}" ${x.done?'checked':''}><span>${esc(x.name)} ${esc(x.amount)} ${esc(x.unit)}</span><button class="action" data-del="${i}">Удалить</button></label>`).join(''):'<div class="empty">Список пока пуст. Открой рецепт и добавь ингредиенты.</div>'}
   <div class="actions"><button class="action" id="copy">Копировать список</button><button class="action" id="clear">Очистить</button></div></div>`;
