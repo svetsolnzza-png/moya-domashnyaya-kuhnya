@@ -157,10 +157,10 @@ const unitLabel = unit => {
   return labels[key]?.[appLanguage] || raw;
 };
 const uiText = {
-ru:{recipe:'РЕЦЕПТ',keto:'КЕТО',ingredients:'Ингредиенты',method:'Приготовление',back:'← Назад к рецептам',servings:'Порций',addShopping:'Добавить ингредиенты в список покупок',noIngredients:'Ингредиенты пока не добавлены.',noInstructions:'Инструкция пока не добавлена.',minutes:'мин',kcal:'ккал',protein:'белки',fat:'жиры',net:'чистые углеводы'},
-uk:{recipe:'РЕЦЕПТ',keto:'КЕТО',ingredients:'Інгредієнти',method:'Приготування',back:'← Назад до рецептів',servings:'Порцій',addShopping:'Додати інгредієнти до списку покупок',noIngredients:'Інгредієнти ще не додані.',noInstructions:'Інструкцію ще не додано.',minutes:'хв',kcal:'ккал',protein:'білки',fat:'жири',net:'чисті вуглеводи'},
-pl:{recipe:'PRZEPIS',keto:'KETO',ingredients:'Składniki',method:'Przygotowanie',back:'← Wróć do przepisów',servings:'Porcje',addShopping:'Dodaj składniki do listy zakupów',noIngredients:'Składniki nie zostały jeszcze dodane.',noInstructions:'Instrukcja nie została jeszcze dodana.',minutes:'min',kcal:'kcal',protein:'białko',fat:'tłuszcze',net:'węglowodany netto'},
-en:{recipe:'RECIPE',keto:'KETO',ingredients:'Ingredients',method:'Preparation',back:'← Back to recipes',servings:'Servings',addShopping:'Add ingredients to shopping list',noIngredients:'No ingredients added yet.',noInstructions:'No instructions added yet.',minutes:'min',kcal:'kcal',protein:'protein',fat:'fat',net:'net carbs'}
+ru:{recipe:'РЕЦЕПТ',keto:'КЕТО',ingredients:'Ингредиенты',method:'Приготовление',back:'← Назад к рецептам',servings:'Порций',addShopping:'Добавить ингредиенты в список покупок',noIngredients:'Ингредиенты пока не добавлены.',noInstructions:'Инструкция пока не добавлена.',minutes:'мин',kcal:'ккал',protein:'белки',fat:'жиры',net:'чистые углеводы',estimated:'КБЖУ ориентировочное: фактические значения могут отличаться в зависимости от продуктов и их состава.'},
+uk:{recipe:'РЕЦЕПТ',keto:'КЕТО',ingredients:'Інгредієнти',method:'Приготування',back:'← Назад до рецептів',servings:'Порцій',addShopping:'Додати інгредієнти до списку покупок',noIngredients:'Інгредієнти ще не додані.',noInstructions:'Інструкцію ще не додано.',minutes:'хв',kcal:'ккал',protein:'білки',fat:'жири',net:'чисті вуглеводи',estimated:'КБЖУ орієнтовне: фактичні значення можуть відрізнятися залежно від продуктів та їхнього складу.'},
+pl:{recipe:'PRZEPIS',keto:'KETO',ingredients:'Składniki',method:'Przygotowanie',back:'← Wróć do przepisów',servings:'Porcje',addShopping:'Dodaj składniki do listy zakupów',noIngredients:'Składniki nie zostały jeszcze dodane.',noInstructions:'Instrukcja nie została jeszcze dodana.',minutes:'min',kcal:'kcal',protein:'białko',fat:'tłuszcze',net:'węglowodany netto',estimated:'Wartości odżywcze są szacunkowe i mogą się różnić w zależności od produktów i ich składu.'},
+en:{recipe:'RECIPE',keto:'KETO',ingredients:'Ingredients',method:'Preparation',back:'← Back to recipes',servings:'Servings',addShopping:'Add ingredients to shopping list',noIngredients:'No ingredients added yet.',noInstructions:'No instructions added yet.',minutes:'min',kcal:'kcal',protein:'protein',fat:'fat',net:'net carbs',estimated:'Nutrition values are estimates and may vary depending on the products and their composition.'}
 };
 const ui = () => uiText[appLanguage] || uiText.ru;
 const net = r => { if(r.carbs_g==null) return null; const v=r.net_carbs_g ?? (Number(r.carbs_g)-Number(r.fiber_g||0)); return Math.max(0,Number(Number(v).toFixed(1))); };
@@ -372,7 +372,7 @@ function renderDetail(r){
   <div class="nutrition">
    <div><b>${metric(r.calories)}</b><small>ккал</small></div><div><b>${r.protein_g==null?'—':metric(r.protein_g)+' г'}</b><small>белки</small></div><div><b>${r.fat_g==null?'—':metric(r.fat_g)+' г'}</b><small>жиры</small></div><div><b>${r.carbs_g==null?'—':metric(r.carbs_g)+' г'}</b><small>углеводы</small></div><div><b>${r.fiber_g==null?'—':metric(r.fiber_g)+' г'}</b><small>клетчатка</small></div><div><b>${net(r)==null?'—':metric(net(r))+' г'}</b><small>чистые углеводы</small></div>
   </div>
-  <h3>${ui().ingredients}</h3>${ingredients.length?ingredients.map(i=>`<div class="ingredient"><span>${esc(ingredientName(i))}</span><b>${esc(i.amount??'')} ${esc(unitLabel(i.unit))}</b></div>`).join(''):'<p class="muted">${ui().noIngredients}</p>'}
+  ${r.nutrition_is_estimated?'<p class="muted" style="font-size:12px;margin:6px 0 12px">ⓘ '+ui().estimated+'</p>':''}<h3>${ui().ingredients}</h3>${ingredients.length?ingredients.map(i=>`<div class="ingredient"><span>${esc(ingredientName(i))}</span><b>${esc(i.amount??'')} ${esc(unitLabel(i.unit))}</b></div>`).join(''):'<p class="muted">${ui().noIngredients}</p>'}
   <h3>${ui().method}</h3><p>${esc(instructions(r)||ui().noInstructions)}</p>
   <button class="action primary" id="addshop">${ui().addShopping}</button>
   ${currentUser&&r.owner_id===currentUser.id?'<button class="action" id="deleterecipe" style="margin-top:10px">Удалить мой рецепт</button>':''}
@@ -814,7 +814,8 @@ async function renderImport(){
         protein_g:n?Number(n.protein.toFixed(1)):null,
         fat_g:n?Number(n.fat.toFixed(1)):null,
         carbs_g:n?Number(n.carbs.toFixed(1)):null,
-        fiber_g:n?Number(n.fiber.toFixed(1)):null
+        fiber_g:n?Number(n.fiber.toFixed(1)):null,
+        nutrition_is_estimated:!!n
       }).select('id').single();
       if(error)throw error;
       const rows=draft.ingredients.map((item,index)=>({recipe_id:created.id,name_ru:item.name,amount:item.amount,unit:item.unit,sort_order:index}));
