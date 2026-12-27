@@ -41,6 +41,7 @@
     .check{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--line)}.check.done span{text-decoration:line-through;color:var(--muted)}
     footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
     .home-hero{padding:22px;background:linear-gradient(135deg,#203b29,#29291f);border-color:#53634a}.home-hero h2{font-family:Georgia,serif}.home-section{margin:22px 0}.home-section h2{font:700 23px Georgia,serif;margin:0 0 12px}.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.home-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-category{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);min-height:112px}.home-category span{font-size:24px}.home-category b{font-size:15px}.home-category small{color:var(--muted);font-size:11px}.home-tip{padding:17px;border:1px solid var(--line);border-radius:18px;background:#20291f;margin-top:22px}.text-action{border:0;background:transparent;color:#c7d4c3;font-weight:700}.home-hero .tools{margin:14px 0 8px}.home-hero .search{width:100%}@media(min-width:650px){.home-categories{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.planner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.planner-form label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px}.planner-form select,.planner-form input{width:100%;min-width:0}.planner-form button{grid-column:1/-1}.planner-week{display:grid;grid-template-columns:1fr;gap:10px}.planner-day{padding:16px}.planner-day h3{margin:0 0 12px}.planner-meal{padding:9px 0;border-top:1px solid var(--line)}.planner-entry{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0}.planner-total{font-size:12px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}@media(min-width:700px){.planner-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:520px){.brand{font-size:25px}.nutrition{grid-template-columns:repeat(2,1fr)}main{padding-top:13px}.photo{height:118px}}
   </style>
 </head>
@@ -55,6 +56,7 @@
   <button data-tab="hot">Горячие блюда</button>
   <button data-tab="favorites">Избранное</button>
   <button data-tab="shopping">Покупки</button>
+  <button data-tab="planner">Моё меню</button>
   <button data-tab="import">Импорт</button>
   <button data-tab="account">Аккаунт</button>
 </nav>
@@ -98,10 +100,10 @@ let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
 let currentUser = null, cloudShoppingListId = null, shoppingSyncQueue = Promise.resolve();
 const languageLabels={
-  ru:{brand:'Моя кухня',sub:'Домашние рецепты · заготовки · закуски · горячие блюда',tabs:['Главная','Кето','ПП-рецепты','Заготовки на зиму','Закуски','Горячие блюда','Избранное','Покупки','Импорт','Аккаунт'],setting:'Язык интерфейса',hint:'Выбери язык приложения. Настройка сохранится на этом устройстве.',saved:'Язык интерфейса сохранён.'},
-  pl:{brand:'Moja kuchnia',sub:'Domowe przepisy · przetwory · przekąski · dania na gorąco',tabs:['Start','Keto','Przepisy fit','Przetwory na zimę','Przekąski','Dania na gorąco','Ulubione','Zakupy','Import','Konto'],setting:'Język aplikacji',hint:'Wybierz język aplikacji. Ustawienie zostanie zapisane na tym urządzeniu.',saved:'Zapisano język aplikacji.'},
+  ru:{brand:'Моя кухня',sub:'Домашние рецепты · заготовки · закуски · горячие блюда',tabs:['Главная','Кето','ПП-рецепты','Заготовки на зиму','Закуски','Горячие блюда','Избранное','Покупки','Моё меню','Импорт','Аккаунт'],setting:'Язык интерфейса',hint:'Выбери язык приложения. Настройка сохранится на этом устройстве.',saved:'Язык интерфейса сохранён.'},
+  pl:{brand:'Moja kuchnia',sub:'Domowe przepisy · przetwory · przekąski · dania na gorąco',tabs:['Start','Keto','Przepisy fit','Przetwory na zimę','Przekąski','Dania na gorąco','Ulubione','Zakupy','Moje menu','Import','Konto'],setting:'Język aplikacji',hint:'Wybierz język aplikacji. Ustawienie zostanie zapisane na tym urządzeniu.',saved:'Zapisano język aplikacji.'},
   uk:{brand:'Моя кухня',sub:'Домашні рецепти · заготівлі · закуски · гарячі страви',tabs:['Кето','ПП-рецепти','Заготівлі на зиму','Закуски','Гарячі страви','Обране','Покупки','Імпорт','Акаунт'],setting:'Мова інтерфейсу',hint:'Обери мову застосунку. Налаштування збережеться на цьому пристрої.',saved:'Мову інтерфейсу збережено.'},
-  en:{brand:'My Kitchen',sub:'Home recipes · preserves · snacks · hot dishes',tabs:['Home','Keto','Healthy recipes','Winter preserves','Snacks','Hot dishes','Favorites','Shopping','Import','Account'],setting:'App language',hint:'Choose the app language. This setting will be saved on this device.',saved:'App language saved.'}
+  en:{brand:'My Kitchen',sub:'Home recipes · preserves · snacks · hot dishes',tabs:['Home','Keto','Healthy recipes','Winter preserves','Snacks','Hot dishes','Favorites','Shopping','My menu','Import','Account'],setting:'App language',hint:'Choose the app language. This setting will be saved on this device.',saved:'App language saved.'}
 };
 let appLanguage=localStorage.getItem('mdk_language')||'ru';
 if(!languageLabels[appLanguage])appLanguage='ru';
@@ -275,6 +277,7 @@ function render(){
   tabs();
   if(selected){renderDetail(selected);return;}
   if(currentTab==='shopping'){renderShopping();return;}
+  if(currentTab==='planner'){renderMealPlanner();return;}
   if(currentTab==='import'){renderImport();return;}
   if(currentTab==='account'){renderAccount();return;}
   if(currentTab==='home'){
@@ -737,7 +740,24 @@ async function renderImport(){
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   setMode('photo');
 }
-async function renderShopping(){
+async 
+async function renderMealPlanner(){
+ const auth=await supabase.auth.getUser();currentUser=auth.data?.user||null;
+ if(!currentUser){app.innerHTML='<div class="panel"><h2>Моё меню</h2><p class="muted">Войди в аккаунт, чтобы сохранять меню на неделю.</p><button class="action primary" id="planner-login">Перейти в аккаунт</button></div>';document.querySelector('#planner-login').onclick=()=>{currentTab='account';render();};return;}
+ const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+ const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
+ const start=iso(monday),last=new Date(monday);last.setDate(last.getDate()+6);const end=iso(last);
+ const result=await supabase.from('meal_entries').select('*').eq('user_id',currentUser.id).gte('eaten_at',start+'T00:00:00').lte('eaten_at',end+'T23:59:59').order('eaten_at');
+ if(result.error){app.innerHTML='<div class="panel"><h2>Моё меню</h2><p class="notice">Не удалось загрузить меню: '+esc(result.error.message)+'</p></div>';return;}
+ const entries=result.data||[],days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],types=[['breakfast','Завтрак'],['lunch','Обед'],['dinner','Ужин'],['snack','Перекус']];
+ const dateOptions=days.map((d,i)=>{const x=new Date(monday);x.setDate(x.getDate()+i);return '<option value="'+iso(x)+'">'+d+' · '+x.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+'</option>';}).join('');
+ const cards=days.map((day,i)=>{const date=new Date(monday);date.setDate(date.getDate()+i);const key=iso(date),items=entries.filter(e=>iso(new Date(e.eaten_at))===key),sum=k=>items.reduce((a,e)=>a+Number(e[k]||0),0);return '<section class="panel planner-day"><h3>'+day+' · '+date.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+'</h3>'+types.map(([type,label])=>{const group=items.filter(e=>e.meal_type===type);return '<div class="planner-meal"><b>'+label+'</b>'+(group.length?group.map(e=>{const recipe=recipes.find(r=>String(r.id)===String(e.recipe_id));return '<div class="planner-entry"><span>'+esc(recipe?title(recipe):'Блюдо')+' · '+e.servings+' порц.</span><button class="text-action" data-meal-delete="'+e.id+'">Убрать</button></div>';}).join(''):'<p class="muted">Пока не добавлено</p>')+'</div>';}).join('')+'<div class="planner-total">Итого: '+Math.round(sum('calories'))+' ккал · Б '+Math.round(sum('protein_g'))+' г · Ж '+Math.round(sum('fat_g'))+' г · У '+Math.round(sum('carbs_g'))+' г</div></section>';}).join('');
+ app.innerHTML='<div class="panel"><h2>Моё меню на неделю</h2><p class="muted">'+monday.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' — '+last.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'</p><p class="muted">Добавляй блюда по дням. Калории и КБЖУ суммируются автоматически по данным рецептов.</p><div class="planner-form"><label>Дата<select id="planner-date">'+dateOptions+'</select></label><label>Приём пищи<select id="planner-type">'+types.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select></label><label>Рецепт<select id="planner-recipe">'+recipes.map(r=>'<option value="'+r.id+'">'+esc(title(r))+'</option>').join('')+'</select></label><label>Порции<input id="planner-servings" type="number" min="0.5" step="0.5" value="1"></label><button class="action primary" id="planner-add">Добавить в меню</button></div><button class="action" id="planner-shopping">Добавить продукты меню в покупки</button></div><div class="planner-week">'+cards+'</div>';
+ document.querySelector('#planner-add').onclick=async()=>{const r=recipes.find(x=>String(x.id)===document.querySelector('#planner-recipe').value),servings=Number(document.querySelector('#planner-servings').value);if(!r||!Number.isFinite(servings)||servings<=0){alert('Проверь рецепт и количество порций.');return;}const date=document.querySelector('#planner-date').value,type=document.querySelector('#planner-type').value;const values={user_id:currentUser.id,recipe_id:r.id,eaten_at:date+'T12:00:00',meal_type:type,servings,calories:r.calories==null?null:Number(r.calories)*servings,protein_g:r.protein_g==null?null:Number(r.protein_g)*servings,fat_g:r.fat_g==null?null:Number(r.fat_g)*servings,carbs_g:r.carbs_g==null?null:Number(r.carbs_g)*servings,fiber_g:r.fiber_g==null?null:Number(r.fiber_g)*servings};const {error}=await supabase.from('meal_entries').insert(values);if(error){alert('Не удалось сохранить: '+error.message);return;}renderMealPlanner();};
+ app.querySelectorAll('[data-meal-delete]').forEach(b=>b.onclick=async()=>{const {error}=await supabase.from('meal_entries').delete().eq('id',b.dataset.mealDelete).eq('user_id',currentUser.id);if(error)alert(error.message);else renderMealPlanner();});
+ document.querySelector('#planner-shopping').onclick=()=>{let added=0;entries.forEach(e=>{const r=recipes.find(x=>String(x.id)===String(e.recipe_id));if(!r)return;(r.recipe_ingredients||[]).forEach(i=>{const name=(i.name_ru||i.name||'Ингредиент').trim(),unit=i.unit||'',amount=i.amount==null?'':Number(i.amount)*Number(e.servings||1),existing=shopping.find(x=>x.name.toLowerCase()===name.toLowerCase()&&(x.unit||'').toLowerCase()===unit.toLowerCase()&&!x.done);if(existing&&existing.amount!==''&&amount!=='')existing.amount=Number(existing.amount)+amount;else if(!existing){shopping.push({name,amount,unit,done:false});added++;}});});saveShop();alert('Продукты из меню добавлены. Новых позиций: '+added+'.');currentTab='shopping';render();};
+}
+function renderShopping(){
   if(currentUser&&!cloudShoppingListId)await loadCloudShopping();
   app.innerHTML=`<div class="panel"><h2>Список покупок</h2><div class="row"><input id="newitem" placeholder="Добавить продукт"><button class="action primary" id="additem">Добавить</button></div>
   ${shopping.length?shopping.map((x,i)=>`<label class="check ${x.done?'done':''}"><input type="checkbox" data-check="${i}" ${x.done?'checked':''}><span>${esc(x.name)} ${esc(x.amount)} ${esc(x.unit)}</span><button class="action" data-del="${i}">Удалить</button></label>`).join(''):'<div class="empty">Список пока пуст. Открой рецепт и добавь ингредиенты.</div>'}
