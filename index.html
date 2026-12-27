@@ -349,11 +349,11 @@ function render(){
     <div class="home-section"><h2>Категории</h2><div class="home-categories">${categoryTiles.map(c=>`<button class="home-category" data-go-tab="${c[0]}"><span>${c[1]}</span><b>${c[2]}</b><small>${c[3]}</small></button>`).join('')}</div></div>
     <div class="home-section"><div class="home-section-head"><h2>Попробуй сегодня</h2><button class="text-action" id="home-all">Все рецепты →</button></div><section class="grid">${featured.length?featured.map(card).join(''):'<div class="empty">Рецепты скоро появятся.</div>'}</section></div>
     <div class="home-tip"><b>✨ Идея дня</b><p>Напиши, какие продукты есть дома — и подбери блюдо из того, что уже есть.</p><button class="action" id="home-ai">Подобрать по продуктам</button></div>`;
-    document.querySelector('#home-find').onclick=()=>{searchText=document.querySelector('#home-search').value.trim();currentTab='keto';render();};
+    document.querySelector('#home-find').onclick=()=>{searchText=document.querySelector('#home-search').value.trim();currentTab='all';render();};
     document.querySelector('#home-search').onkeydown=e=>{if(e.key==='Enter')document.querySelector('#home-find').click();};
     document.querySelector('#home-import').onclick=()=>{currentTab='import';render();};
     document.querySelector('#home-shopping').onclick=()=>{currentTab='shopping';render();};
-    document.querySelector('#home-all').onclick=()=>{currentTab='keto';render();};
+    document.querySelector('#home-all').onclick=()=>{currentTab='all';searchText='';render();};
     document.querySelector('#home-ai').onclick=()=>{currentTab='import';render();};
     app.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.goTab;render();});
     app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{selected=recipes.find(r=>String(r.id)===b.dataset.open);render();});
@@ -361,7 +361,8 @@ function render(){
     return;
   }
   let list = recipes.filter(r => {
-    if(currentTab==='favorites') return favorites.has(r.id) && r.is_keto && net(r)<=20;
+    if(currentTab==='favorites') return favorites.has(String(r.id));
+    if(currentTab==='all') return true;
     if(currentTab==='pp') return !r.is_keto;
     if(currentTab==='winter') return r.category==='preserves' || r.category==='winter_preparations';
     if(currentTab==='snacks') return r.category==='snack' || r.category==='salad' || r.category==='appetizer';
@@ -370,7 +371,7 @@ function render(){
   });
   if(searchText) list=list.filter(r=>[localized(r,'title'),localized(r,'description'),r.category,...(r.recipe_ingredients||[]).map(i=>ingredientName(i))].filter(Boolean).join(' ').toLowerCase().includes(searchText.toLowerCase()));
   app.innerHTML = `<div class="tools"><input class="search" id="search" placeholder="Найти блюдо или ингредиент…" value="${esc(searchText)}"><span class="tag">${list.length} рецептов</span></div>
-    ${currentTab==='keto'?'<div class="notice">Кето-каталог: не более 20 г чистых углеводов на порцию.</div>':currentTab==='winter'?'<div class="notice">Здесь будут собраны домашние заготовки на зиму.</div>':currentTab==='snacks'?'<div class="notice">Лёгкие закуски и блюда для подачи.</div>':currentTab==='hot'?'<div class="notice">Сытные горячие блюда для обеда и ужина.</div>':''}
+    ${currentTab==='keto'?'<div class="notice">Кето-каталог: не более 20 г чистых углеводов на порцию.</div>':currentTab==='all'?'<div class="notice">Все опубликованные рецепты каталога.</div>':currentTab==='winter'?'<div class="notice">Здесь будут собраны домашние заготовки на зиму.</div>':currentTab==='snacks'?'<div class="notice">Лёгкие закуски и блюда для подачи.</div>':currentTab==='hot'?'<div class="notice">Сытные горячие блюда для обеда и ужина.</div>':''}
     <section class="grid">${list.length?list.map(card).join(''):'<div class="empty">Пока здесь нет рецептов.</div>'}</section>`;
   document.querySelector('#search').oninput=e=>{searchText=e.target.value;const p=e.target.selectionStart;render();const el=document.querySelector('#search');el.focus();el.setSelectionRange(p,p);};
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{selected=recipes.find(r=>String(r.id)===b.dataset.open);render();});
