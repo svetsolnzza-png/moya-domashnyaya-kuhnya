@@ -180,6 +180,19 @@ const placeholder = r => {
 };
 const photo = r => (signedPhotos.get(String(r.id)) || r.image_url || r.photo_url || r.cover_image || '');
 const saveFav = () => localStorage.setItem('mdk_favorites', JSON.stringify([...favorites]));
+const mergeShoppingItem = (name, amount, unit) => {
+  const cleanName=String(name||'').trim(), cleanUnit=String(unit||'').trim();
+  if(!cleanName)return false;
+  const key=s=>String(s||'').trim().toLocaleLowerCase();
+  const existing=shopping.find(x=>key(x.name)===key(cleanName)&&key(x.unit)===key(cleanUnit)&&!x.done);
+  const known=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+  if(existing){
+    existing.amount=known(existing.amount)&&known(amount)?Number(existing.amount)+Number(amount):'';
+    return false;
+  }
+  shopping.push({name:cleanName,amount:amount??'',unit:cleanUnit,done:false});
+  return true;
+};
 const saveShop = () => {
   localStorage.setItem('mdk_shopping', JSON.stringify(shopping));
   if(currentUser&&cloudShoppingListId){
@@ -381,13 +394,8 @@ function renderDetail(r){
   document.querySelector('#fav').onclick=()=>{favorites.has(r.id)?favorites.delete(r.id):favorites.add(r.id);saveFav();renderDetail(r);};
   document.querySelector('#addshop').onclick=()=>{
     let added=0;
-    ingredients.forEach(i=>{
-      const name=ingredientName(i).trim(),unit=unitLabel(i.unit).trim();
-      const existing=shopping.find(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&(x.unit||'').toLocaleLowerCase()===unit.toLocaleLowerCase()&&!x.done);
-      if(existing&&Number.isFinite(Number(existing.amount))&&Number.isFinite(Number(i.amount))&&existing.amount!==''&&i.amount!==null){existing.amount=Number(existing.amount)+Number(i.amount);}
-      else if(!existing){shopping.push({name,amount:i.amount??'',unit,done:false});added++;}
-    });
-    saveShop();alert('Список обновлён. Новых позиций: '+added+'. Повторяющиеся продукты объединены, если совпадают единицы измерения.');
+    ingredients.forEach(i=>{if(mergeShoppingItem(ingredientName(i),i.amount,unitLabel(i.unit)))added++;});
+    saveShop();alert('Список обновлён. Новых позиций: '+added+'. Повторяющиеся продукты объединены по названию и единице измерения.');
   };
   const deleteButton=document.querySelector('#deleterecipe');if(deleteButton)deleteButton.onclick=()=>deleteRecipe(r.id);
 }
@@ -872,7 +880,7 @@ async function renderMealPlanner(){
  };
  document.querySelector('#planner-add').onclick=async()=>{const r=recipes.find(x=>String(x.id)===document.querySelector('#planner-recipe').value),servings=Number(document.querySelector('#planner-servings').value);if(!r||!Number.isFinite(servings)||servings<=0){alert('Проверь рецепт и количество порций.');return;}const date=document.querySelector('#planner-date').value,type=document.querySelector('#planner-type').value;const values={user_id:currentUser.id,recipe_id:r.id,eaten_at:date+'T12:00:00',meal_type:type,servings,calories:r.calories==null?null:Number(r.calories)*servings,protein_g:r.protein_g==null?null:Number(r.protein_g)*servings,fat_g:r.fat_g==null?null:Number(r.fat_g)*servings,carbs_g:r.carbs_g==null?null:Number(r.carbs_g)*servings,fiber_g:r.fiber_g==null?null:Number(r.fiber_g)*servings};const {error}=await supabase.from('meal_entries').insert(values);if(error){alert('Не удалось сохранить: '+error.message);return;}renderMealPlanner();};
  app.querySelectorAll('[data-meal-delete]').forEach(b=>b.onclick=async()=>{const {error}=await supabase.from('meal_entries').delete().eq('id',b.dataset.mealDelete).eq('user_id',currentUser.id);if(error)alert(error.message);else renderMealPlanner();});
- document.querySelector('#planner-shopping').onclick=()=>{let added=0;entries.forEach(e=>{const r=recipes.find(x=>String(x.id)===String(e.recipe_id));if(!r)return;(r.recipe_ingredients||[]).forEach(i=>{const name=(ingredientName(i)||'Ингредиент').trim(),unit=unitLabel(i.unit||''),scale=Number(e.servings||1)/Math.max(1,Number(r.servings||1)),amount=i.amount==null?'':Number(i.amount)*scale,existing=shopping.find(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&(x.unit||'').toLocaleLowerCase()===unit.toLocaleLowerCase()&&!x.done);if(existing&&existing.amount!==''&&amount!=='')existing.amount=Number(existing.amount)+amount;else if(!existing){shopping.push({name,amount,unit,done:false});added++;}});});saveShop();alert('Продукты из меню добавлены. Новых позиций: '+added+'.');currentTab='shopping';render();};
+ document.querySelector('#planner-shopping').onclick=()=>{let added=0;entries.forEach(e=>{const r=recipes.find(x=>String(x.id)===String(e.recipe_id));if(!r)return;(r.recipe_ingredients||[]).forEach(i=>{const scale=Number(e.servings||1)/Math.max(1,Number(r.servings||1)),amount=i.amount==null?'':Number(i.amount)*scale;if(mergeShoppingItem(ingredientName(i),amount,unitLabel(i.unit||'')))added++;});});saveShop();alert('Продукты из меню добавлены. Новых позиций: '+added+'. Повторяющиеся количества объединены, неизвестные количества не суммируются.');currentTab='shopping';render();};
 }
 async function renderShopping(){
   if(currentUser&&!cloudShoppingListId)await loadCloudShopping();
