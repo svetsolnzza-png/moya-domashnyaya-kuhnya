@@ -268,7 +268,7 @@ function card(r){
   const img = photo(r);
   const ingredients = r.recipe_ingredients || [];
   return `<article class="card">
-    <div class="photo ${img?'':'placeholder'}">${img?`<img src="${esc(img)}" alt="${esc(title(r))}" loading="lazy" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<div class=&quot;photo-fallback&quot;><b>🍽️</b><small>Фото скоро появится</small></div>'">`:`<span>${placeholder(r)}</span>`}</div>
+    <div class="photo ${img?'':'placeholder'}">${img?`<img src="${esc(img)}" alt="${esc(title(r))}" loading="lazy" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<div class=photo-fallback><b>🍽️</b><small>Фото скоро появится</small></div>'">`:`<span>${placeholder(r)}</span>`}</div>
     <div class="pad">
       ${r.is_keto?'<span class="tag">КЕТО · до 20 г чистых углеводов</span>':''}
       <h3>${esc(title(r))}</h3>
