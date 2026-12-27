@@ -400,7 +400,7 @@ async function renderAccount(){
       <p class="muted" id="language-hint">${languageLabels[appLanguage].hint}</p>
       <div class="divider"></div>
       <h3>Загрузка фотографий рецептов</h3>
-      <p class="muted">Выбери 12 файлов из архива. Имена файлов должны совпадать с названиями рецептов (например, berry-charlotte.jpg). Приложение загрузит фотографии в хранилище и привяжет их к карточкам.</p>
+      <p class="muted">Выбери фотографии из распакованного архива. Поддерживаются обычные и новые рецепты; имена файлов должны совпадать со slug рецептов. Приложение загрузит найденные фотографии в хранилище и привяжет их к карточкам.</p>
       <input id="recipe-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple style="width:100%;margin:8px 0">
       <button type="button" class="action primary" id="upload-recipe-photos">Загрузить и привязать фотографии</button>
       <div id="recipe-photo-upload-status" class="notice" style="display:none;margin-top:12px;white-space:pre-line"></div>
@@ -484,13 +484,16 @@ async function renderAccount(){
       const files=Array.from(document.querySelector('#recipe-photo-files').files||[]);
       const status=document.querySelector('#recipe-photo-upload-status');
       const btn=document.querySelector('#upload-recipe-photos');
-      const expected=['berry-charlotte','zucchini-herring-rolls','mozzarella-tomato-salad','turkey-fruit-skewers','abkhazian-beef','tongue-appetizer-baskets','eggs-shrimp','eggs-colorful-filling','eggs-sandwich-style','lula-kebab-tomato-sauce','provencal-pork','beef-shashlik-curd-sauce'];
+      const expected=[
+        'berry-charlotte','zucchini-herring-rolls','mozzarella-tomato-salad','turkey-fruit-skewers','abkhazian-beef','tongue-appetizer-baskets','eggs-shrimp','eggs-colorful-filling','eggs-sandwich-style','lula-kebab-tomato-sauce','provencal-pork','beef-shashlik-curd-sauce',
+        'spicy-bacon-curd-rolls','salmon-curd-crepe-rolls','cottage-cheese-sponge-cake','korean-spicy-cucumber-kimchi','chicken-julienne','mushroom-cheese-julienne','tuna-toasts-apple-cheese','meat-assortment-tartlets','ham-canapes','chicken-pineapple-sandwiches','mushroom-open-sandwiches','egg-stuffed-meatloaf','zucchini-walnut-mint-bake','vegetable-semolina-fritters','festive-salmon-tree-canapes','oat-apple-pancakes','red-lentil-tomato-soup','quinoa-chickpea-salad','baked-cod-herb-crust','apple-oat-crumble','spinach-feta-omelet','roasted-carrot-hummus'
+      ];
       const byName=new Map(files.map(file=>[file.name.replace(/\.(jpe?g|png|webp)$/i,''),file]));
-      const missing=expected.filter(slug=>!byName.has(slug));
-      if(missing.length){status.style.display='block';status.textContent='Не найдены файлы: '+missing.map(x=>x+'.jpg').join(', ')+'. Распакуй архив и выбери все 12 фотографий.';return;}
-      btn.disabled=true;btn.textContent='Загружаю…';status.style.display='block';status.textContent='Начинаю загрузку…';
+      const selected=expected.filter(slug=>byName.has(slug));
+      if(!selected.length){status.style.display='block';status.textContent='Не найдено ни одного подходящего файла. Распакуй архив и выбери JPG/PNG/WEBP с оригинальными именами файлов рецептов.';return;}
+      btn.disabled=true;btn.textContent='Загружаю…';status.style.display='block';status.textContent='Найдено подходящих фотографий: '+selected.length+'. Начинаю загрузку…';
       let done=0;const errors=[];
-      for(const slug of expected){
+      for(const slug of selected){
         const file=byName.get(slug);
         try{
           const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
@@ -501,10 +504,10 @@ async function renderAccount(){
           if(linkError)throw linkError;
           if(!linked)throw new Error('Рецепт не найден или фотография не привязана');
           done++;
-          status.textContent='Загружено и привязано: '+done+' из 12. Последний файл: '+file.name;
-        }catch(error){errors.push(slug+': '+(error?.message||String(error)));status.textContent='Обработано '+(done+errors.length)+' из 12…';}
+          status.textContent='Загружено и привязано: '+done+' из '+selected.length+'. Последний файл: '+file.name;
+        }catch(error){errors.push(slug+': '+(error?.message||String(error)));status.textContent='Обработано '+(done+errors.length)+' из '+selected.length+'…';}
       }
-      status.textContent='Готово: '+done+' из 12 фотографий загружено и привязано.'+(errors.length?'\nОшибки:\n'+errors.join('\n'):'');
+      status.textContent='Готово: '+done+' из '+selected.length+' найденных фотографий загружено и привязано.'+(expected.length-selected.length?'\nНе выбраны: '+(expected.length-selected.length)+' других файлов.':'')+(errors.length?'\nОшибки:\n'+errors.join('\n'):'');
       btn.disabled=false;btn.textContent='Загрузить и привязать фотографии';
       if(done)await loadRecipes();
     };
