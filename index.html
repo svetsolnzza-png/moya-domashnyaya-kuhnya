@@ -129,7 +129,33 @@ const title = r => localized(r,'title') || 'Рецепт';
 const description = r => localized(r,'description');
 const instructions = r => localized(r,'instructions');
 const ingredientName = i => localized(i,'name') || 'Ingredient';
-const unitLabel = unit => ({g:{ru:'г',uk:'г',pl:'g',en:'g'},kg:{ru:'кг',uk:'кг',pl:'kg',en:'kg'},ml:{ru:'мл',uk:'мл',pl:'ml',en:'ml'},l:{ru:'л',uk:'л',pl:'l',en:'l'},pcs:{ru:'шт.',uk:'шт.',pl:'szt.',en:'pcs'},piece:{ru:'шт.',uk:'шт.',pl:'szt.',en:'pcs'},tbsp:{ru:'ст. л.',uk:'ст. л.',pl:'łyżka',en:'tbsp'},tsp:{ru:'ч. л.',uk:'ч. л.',pl:'łyżeczka',en:'tsp'}}[unit]?.[appLanguage] || unit || '');
+const unitLabel = unit => {
+  const raw=String(unit||'').trim();
+  const key=raw.toLocaleLowerCase('ru').replace(/\\s+/g,' ').replace(/[.]/g,'').trim();
+  const labels={
+    g:{ru:'г',uk:'г',pl:'g',en:'g'},'г':{ru:'г',uk:'г',pl:'g',en:'g'},
+    kg:{ru:'кг',uk:'кг',pl:'kg',en:'kg'},'кг':{ru:'кг',uk:'кг',pl:'kg',en:'kg'},
+    ml:{ru:'мл',uk:'мл',pl:'ml',en:'ml'},'мл':{ru:'мл',uk:'мл',pl:'ml',en:'ml'},
+    l:{ru:'л',uk:'л',pl:'l',en:'l'},'л':{ru:'л',uk:'л',pl:'l',en:'l'},
+    pcs:{ru:'шт.',uk:'шт.',pl:'szt.',en:'pcs'},piece:{ru:'шт.',uk:'шт.',pl:'szt.',en:'pcs'},
+    'шт':{ru:'шт.',uk:'шт.',pl:'szt.',en:'pcs'},'штучка':{ru:'шт.',uk:'шт.',pl:'szt.',en:'pcs'},
+    tbsp:{ru:'ст. л.',uk:'ст. л.',pl:'łyżka',en:'tbsp'},'ст л':{ru:'ст. л.',uk:'ст. л.',pl:'łyżka',en:'tbsp'},
+    tsp:{ru:'ч. л.',uk:'ч. л.',pl:'łyżeczka',en:'tsp'},'ч л':{ru:'ч. л.',uk:'ч. л.',pl:'łyżeczka',en:'tsp'},
+    slice:{ru:'ломтик',uk:'скибка',pl:'kromka',en:'slice'},slices:{ru:'ломтика',uk:'скибки',pl:'kromki',en:'slices'},
+    'ломтика':{ru:'ломтика',uk:'скибки',pl:'kromki',en:'slices'},'ломтика хлеба':{ru:'ломтика хлеба',uk:'скибки хліба',pl:'kromki chleba',en:'bread slices'},
+    'шт':{ru:'шт.',uk:'шт.',pl:'szt.',en:'pcs'},
+    'зубчика':{ru:'зубчика',uk:'зубчика',pl:'ząbki',en:'cloves'},'зубчик':{ru:'зубчик',uk:'зубчик',pl:'ząbek',en:'clove'},
+    'веточки':{ru:'веточки',uk:'гілочки',pl:'gałązki',en:'sprigs'},'веточка':{ru:'веточка',uk:'гілочка',pl:'gałązka',en:'sprig'},
+    'пучок':{ru:'пучок',uk:'пучок',pl:'pęczek',en:'bunch'},'стебель':{ru:'стебель',uk:'стебло',pl:'łodyga',en:'stalk'},
+    'по вкусу':{ru:'по вкусу',uk:'за смаком',pl:'do smaku',en:'to taste'},
+    'для жарки':{ru:'для жарки',uk:'для смаження',pl:'do smażenia',en:'for frying'},
+    'для смазывания':{ru:'для смазывания',uk:'для змащування',pl:'do natłuszczenia',en:'for greasing'},
+    'для украшения':{ru:'для украшения',uk:'для прикрашання',pl:'do dekoracji',en:'for garnish'},
+    'несколько веточек':{ru:'несколько веточек',uk:'кілька гілочок',pl:'kilka gałązek',en:'a few sprigs'},
+    стакан:{ru:'стакан',uk:'склянка',pl:'szklanka',en:'cup'}
+  };
+  return labels[key]?.[appLanguage] || raw;
+};
 const uiText = {
 ru:{recipe:'РЕЦЕПТ',keto:'КЕТО',ingredients:'Ингредиенты',method:'Приготовление',back:'← Назад к рецептам',servings:'Порций',addShopping:'Добавить ингредиенты в список покупок',noIngredients:'Ингредиенты пока не добавлены.',noInstructions:'Инструкция пока не добавлена.',minutes:'мин',kcal:'ккал',protein:'белки',fat:'жиры',net:'чистые углеводы'},
 uk:{recipe:'РЕЦЕПТ',keto:'КЕТО',ingredients:'Інгредієнти',method:'Приготування',back:'← Назад до рецептів',servings:'Порцій',addShopping:'Додати інгредієнти до списку покупок',noIngredients:'Інгредієнти ще не додані.',noInstructions:'Інструкцію ще не додано.',minutes:'хв',kcal:'ккал',protein:'білки',fat:'жири',net:'чисті вуглеводи'},
