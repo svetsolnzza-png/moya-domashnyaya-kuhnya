@@ -684,7 +684,7 @@ async function renderImport(){
         const tesseract=window.Tesseract;
         if(!tesseract||typeof tesseract.createWorker!=='function')throw new Error('Модуль распознавания загрузился некорректно. Обнови страницу и попробуй ещё раз.');
         const worker=await tesseract.createWorker('rus+pol+eng+ukr',1,{logger:m=>{
-          if(m.status==='recognizing text')status.textContent='Распознаю фото '+(currentPhoto||1)+' из '+files.length+'… '+Math.round((m.progress||0)*100)+'%';
+          if(m.status==='recognizing text')status.textContent='Распознаю фото '+(window.currentPhoto||1)+' из '+files.length+'… '+Math.round((m.progress||0)*100)+'%';
           else if(m.status==='loading language traineddata')status.textContent='Загружаю языковые модели…';
         }});
         const recognized=[];
