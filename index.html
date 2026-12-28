@@ -613,8 +613,8 @@ async function renderImport(){
     mode=next;
     draft=null;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
-    if(mode==='link') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Добавить по ссылке</h3><p class="muted">Вставь ссылку на публичную публикацию Facebook или Instagram. Если публикация закрыта, предложим добавить скриншот.</p><label class="muted">Ссылка на публикацию</label><input id="sourceurl" type="url" placeholder="Вставь ссылку сюда" style="width:100%;margin:6px 0 12px"><button class="action primary" id="fetchlink" style="width:100%">Получить рецепт</button><div id="linkstatus" class="muted" aria-live="polite" style="margin:12px 0"></div><div id="linkfallback" hidden><label class="muted">Добавить скриншот</label><input id="recipeimage" type="file" accept="image/*" style="width:100%;margin:8px 0"><div id="ocrstatus" class="muted" aria-live="polite"></div></div><label class="muted">Текст рецепта</label><textarea id="importtext" rows="5" placeholder="Здесь появится текст рецепта. Его можно исправить…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Улучшить рецепт с ИИ</button><button class="action primary" id="prepare" style="width:100%">Далее</button>';
-    if(mode==='photo') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Добавить по фото</h3><p class="muted">Выбери фото или скриншот, где хорошо видны ингредиенты и приготовление.</p><label class="action primary" for="recipeimage" style="display:block;text-align:center;padding:14px">📷 Выбрать фото</label><input id="recipeimage" type="file" accept="image/*" style="width:100%;margin:8px 0 12px"><div id="ocrstatus" class="muted" aria-live="polite"></div><label class="muted" for="importtext">Распознанный текст</label><textarea id="importtext" rows="6" placeholder="После распознавания здесь появится текст…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Улучшить рецепт с ИИ</button><button class="action primary" id="prepare" style="width:100%">Далее</button>';
+    if(mode==='link') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Добавить по ссылке</h3><p class="muted">Вставь ссылку на публичную публикацию Facebook или Instagram. Если публикация закрыта, предложим добавить скриншот.</p><label class="muted">Ссылка на публикацию</label><input id="sourceurl" type="url" placeholder="Вставь ссылку сюда" style="width:100%;margin:6px 0 12px"><button class="action primary" id="fetchlink" style="width:100%">Получить рецепт</button><div id="linkstatus" class="muted" aria-live="polite" style="margin:12px 0"></div><div id="linkfallback" hidden><label class="muted">Добавить скриншот</label><input id="recipeimage" type="file" accept="image/*" multiple style="width:100%;margin:8px 0"><div id="ocrstatus" class="muted" aria-live="polite"></div></div><label class="muted">Текст рецепта</label><textarea id="importtext" rows="5" placeholder="Здесь появится текст рецепта. Его можно исправить…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Улучшить рецепт с ИИ</button><button class="action primary" id="prepare" style="width:100%">Далее</button>';
+    if(mode==='photo') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Добавить по фото</h3><p class="muted">Выбери фото или скриншот, где хорошо видны ингредиенты и приготовление.</p><label class="action primary" for="recipeimage" style="display:block;text-align:center;padding:14px">📷 Выбрать фото</label><input id="recipeimage" type="file" accept="image/*" multiple style="width:100%;margin:8px 0 12px"><div id="ocrstatus" class="muted" aria-live="polite"></div><label class="muted" for="importtext">Распознанный текст</label><textarea id="importtext" rows="6" placeholder="После распознавания здесь появится текст…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Улучшить рецепт с ИИ</button><button class="action primary" id="prepare" style="width:100%">Далее</button>';
     if(mode==='text') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Вставить текст рецепта</h3><textarea id="importtext" rows="12" placeholder="Вставь сюда текст рецепта целиком: название, ингредиенты и приготовление…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Оформить текст с ИИ</button><div id="ocrstatus" class="muted" aria-live="polite" style="margin:8px 0;min-height:24px"></div><button class="action primary" id="prepare" style="width:100%">Далее</button>';
     if(mode==='manual') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Заполнить вручную</h3><label class="muted">Название блюда</label><input id="manualtitle" placeholder="Например, курица в сливочном соусе" style="width:100%;margin:6px 0 12px"><label class="muted">Ингредиенты — каждый с новой строки</label><textarea id="importingredients" rows="7" placeholder="Курица — 500 г&#10;Сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea><label class="muted">Приготовление</label><textarea id="importsteps" rows="6" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Далее</button>';
     async function runRecipeAI(autoContinue=false){
@@ -664,17 +664,19 @@ async function renderImport(){
     };
     const imageInput=document.querySelector('#recipeimage');
     if(imageInput) imageInput.onchange=async()=>{
-      const file=imageInput.files&&imageInput.files[0];if(!file)return;
+      const files=Array.from(imageInput.files||[]);if(!files.length)return;
       const status=document.querySelector('#ocrstatus'),area=document.querySelector('#importtext');
-      status.textContent='Распознаю текст на фото…';
+      if(files.length>8){status.textContent='Можно выбрать не более 8 фотографий за один раз.';imageInput.value='';return;}
       try{
-        if(!file.type.startsWith('image/'))throw new Error('Выбери изображение JPG, PNG или WebP.');
-        if(file.size>15*1024*1024)throw new Error('Фото слишком большое. Максимальный размер — 15 МБ.');
-        status.textContent='Загружаю распознавание…';
+        for(const file of files){
+          if(!file.type.startsWith('image/'))throw new Error('Выбери изображения JPG, PNG или WebP.');
+          if(file.size>15*1024*1024)throw new Error('Файл '+file.name+' слишком большой. Максимум — 15 МБ на фото.');
+        }
+        status.textContent='Подготавливаю распознавание '+files.length+' фото…';
         if(!window.Tesseract||typeof window.Tesseract.createWorker!=='function'){
           await new Promise((resolve,reject)=>{
             const existing=document.querySelector('script[data-tesseract-loader]');
-            if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Не удалось загрузить модуль распознавания. Проверь интернет.')),{once:true});return;}
+            if(existing){if(window.Tesseract)return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Не удалось загрузить модуль распознавания. Проверь интернет.')),{once:true});return;}
             const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.async=true;script.dataset.tesseractLoader='1';
             script.onload=resolve;script.onerror=()=>reject(new Error('Не удалось загрузить модуль распознавания. Проверь интернет.'));document.head.appendChild(script);
           });
@@ -682,15 +684,22 @@ async function renderImport(){
         const tesseract=window.Tesseract;
         if(!tesseract||typeof tesseract.createWorker!=='function')throw new Error('Модуль распознавания загрузился некорректно. Обнови страницу и попробуй ещё раз.');
         const worker=await tesseract.createWorker('rus+pol+eng+ukr',1,{logger:m=>{
-          if(m.status==='recognizing text')status.textContent='Распознаю текст… '+Math.round((m.progress||0)*100)+'%';
+          if(m.status==='recognizing text')status.textContent='Распознаю фото '+(currentPhoto||1)+' из '+files.length+'… '+Math.round((m.progress||0)*100)+'%';
           else if(m.status==='loading language traineddata')status.textContent='Загружаю языковые модели…';
         }});
-        try{const result=await worker.recognize(file);area.value=(result.data.text||'').trim();}
-        finally{await worker.terminate();}
-        if(area.value){
-          status.textContent='Фото распознано. Передаю рецепт ИИ для оформления…';
-          await runRecipeAI(true);
-        }else status.textContent='Текст не найден. Попробуй более чёткое фото, чтобы весь рецепт был виден.';
+        const recognized=[];
+        try{
+          for(let i=0;i<files.length;i++){
+            window.currentPhoto=i+1;
+            status.textContent='Распознаю фото '+(i+1)+' из '+files.length+'…';
+            const result=await worker.recognize(files[i]);
+            const text=(result.data.text||'').trim();
+            if(text)recognized.push('Фото '+(i+1)+':\\n'+text);
+          }
+        }finally{window.currentPhoto=1;await worker.terminate();}
+        const combined=recognized.join('\\n\\n');
+        if(combined){area.value=[area.value.trim(),combined].filter(Boolean).join('\\n\\n');status.textContent='Распознано фото: '+recognized.length+' из '+files.length+'. Проверь текст и нажми «Оформить рецепт с ИИ» или «Далее».';}
+        else status.textContent='Текст не найден. Попробуй более чёткие фото, чтобы весь рецепт был виден.';
       }catch(error){status.textContent='Ошибка распознавания: '+(error&&error.message?error.message:String(error));}
     };
     document.querySelector('#prepare').onclick=()=>{
