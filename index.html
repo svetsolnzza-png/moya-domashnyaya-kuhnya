@@ -827,8 +827,7 @@ async function renderImport(){
         for(let i=0;i<count;i++){
           const time=Math.min(Math.max(0.1,video.duration-0.1),i*(video.duration/count));
           status.textContent='Распознаю кадр '+(i+1)+' из '+count+'…';
-          video.currentTime=time;
-          await new Promise((resolve,reject)=>{video.onseeked=resolve;video.onerror=()=>reject(new Error('Не удалось прочитать кадр видео.'));});
+          await new Promise((resolve,reject)=>{video.onseeked=resolve;video.onerror=()=>reject(new Error('Не удалось прочитать кадр видео.'));video.currentTime=time;});
           const scale=Math.min(1.8,1800/Math.max(video.videoWidth,video.videoHeight));
           canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
           ctx.drawImage(video,0,0,canvas.width,canvas.height);
