@@ -694,11 +694,11 @@ async function renderImport(){
             status.textContent='Распознаю фото '+(i+1)+' из '+files.length+'…';
             const result=await worker.recognize(files[i]);
             const text=(result.data.text||'').trim();
-            if(text)recognized.push('Фото '+(i+1)+':\\n'+text);
+            if(text)recognized.push('Фото '+(i+1)+':\n'+text);
           }
         }finally{window.currentPhoto=1;await worker.terminate();}
-        const combined=recognized.join('\\n\\n');
-        if(combined){area.value=[area.value.trim(),combined].filter(Boolean).join('\\n\\n');status.textContent='Распознано фото: '+recognized.length+' из '+files.length+'. Проверь текст и нажми «Оформить рецепт с ИИ» или «Далее».';}
+        const combined=recognized.join('\n\n');
+        if(combined){area.value=[area.value.trim(),combined].filter(Boolean).join('\n\n');status.textContent='Распознано фото: '+recognized.length+' из '+files.length+'. Проверь текст и нажми «Оформить рецепт с ИИ» или «Далее».';}
         else status.textContent='Текст не найден. Попробуй более чёткие фото, чтобы весь рецепт был виден.';
       }catch(error){status.textContent='Ошибка распознавания: '+(error&&error.message?error.message:String(error));}
     };
@@ -723,7 +723,7 @@ async function renderImport(){
         const selectedPhoto=document.querySelector('#recipeimage')?.files?.[0]||null;
         draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,ingredients:parsed.ingredients,rawText:raw,photoFile:selectedPhoto};
       }
-      if(!draft.ingredients.length){alert('Не удалось найти ингредиенты с количеством. Добавь строки в формате «Курица — 500 г» или выбери режим «Вручную».');return;}
+      if(!draft.ingredients.length&&mode==='manual'){alert('Добавь ингредиенты в формате «Курица — 500 г».');return;}
       renderImportPreview();
     };
   }
