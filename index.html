@@ -730,7 +730,7 @@ async function renderImport(){
   function parseIngredientLines(raw){
     return raw.split(/\r?\n/).map((line,index)=>{
       const s=line.trim();if(!s)return null;
-      m=s.match(/^(.+?)\s*[—–-]\s*(по вкусу|для подачи|для украшения|немного)$/i);
+      let m=s.match(/^(.+?)\s*[—–-]\s*(по вкусу|для подачи|для украшения|немного)$/i);
       if(m)return {name:m[1].trim(),amount:null,unit:m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
       let m=s.match(/^(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|ст\.\s*л\.?|ч\.\s*л\.?)?$/i);
       if(m)return {name:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:(m[3]||'г').toLowerCase(),sort:index,match:null,searching:false,options:[]};
