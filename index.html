@@ -147,7 +147,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6ERYSD0SEdeC7R8zvFp8IA_GWO6v5U7
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const app = document.querySelector('#app');
-let recipes = [], currentTab = 'home', searchText = '', selected = null, plannerWeekOffset = 0;
+let recipes = [], currentTab = 'home', searchText = '', selected = null, plannerWeekOffset = 0, sortMode='title';
 let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'));
 let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
@@ -440,10 +440,18 @@ function render(){
     return r.is_keto && net(r)<=20;
   });
   if(searchText) list=list.filter(r=>[localized(r,'title'),localized(r,'description'),r.category,...(r.recipe_ingredients||[]).map(i=>ingredientName(i))].filter(Boolean).join(' ').toLowerCase().includes(searchText.toLowerCase()));
-  app.innerHTML = `<div class="tools"><input class="search" id="search" placeholder="Найти блюдо или ингредиент…" value="${esc(searchText)}"><span class="tag">${list.length} рецептов</span></div>
+  list=list.slice().sort((a,b)=>{
+    if(sortMode==='newest')return new Date(b.created_at||0)-new Date(a.created_at||0);
+    if(sortMode==='fast')return Number(a.prep_minutes??9999)-Number(b.prep_minutes??9999);
+    if(sortMode==='calories')return Number(a.calories??999999)-Number(b.calories??999999);
+    if(sortMode==='net')return Number(net(a)??999999)-Number(net(b)??999999);
+    return title(a).localeCompare(title(b),appLanguage);
+  });
+  app.innerHTML = `<div class="tools catalog-tools"><input class="search" id="search" placeholder="Найти блюдо или ингредиент…" value="${esc(searchText)}"><select id="sort-recipes" aria-label="Сортировка рецептов"><option value="title" ${sortMode==='title'?'selected':''}>По названию</option><option value="newest" ${sortMode==='newest'?'selected':''}>Сначала новые</option><option value="fast" ${sortMode==='fast'?'selected':''}>Быстро приготовить</option><option value="calories" ${sortMode==='calories'?'selected':''}>Меньше калорий</option><option value="net" ${sortMode==='net'?'selected':''}>Меньше чистых углеводов</option></select><span class="tag">${list.length} рецептов</span></div>
     ${currentTab==='keto'?'<div class="notice">Кето-каталог: не более 20 г чистых углеводов на порцию.</div>':currentTab==='all'?'<div class="notice">Все опубликованные рецепты каталога.</div>':currentTab==='winter'?'<div class="notice">Здесь будут собраны домашние заготовки на зиму.</div>':currentTab==='snacks'?'<div class="notice">Лёгкие закуски и блюда для подачи.</div>':currentTab==='hot'?'<div class="notice">Сытные горячие блюда для обеда и ужина.</div>':''}
     <section class="grid">${list.length?list.map(card).join(''):'<div class="empty">Пока здесь нет рецептов.</div>'}</section>`;
   document.querySelector('#search').oninput=e=>{searchText=e.target.value;const p=e.target.selectionStart;render();const el=document.querySelector('#search');el.focus();el.setSelectionRange(p,p);};
+  document.querySelector('#sort-recipes').onchange=e=>{sortMode=e.target.value;render();};
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{selected=recipes.find(r=>String(r.id)===b.dataset.open);render();});
   app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);saveFav();render();});
 }
