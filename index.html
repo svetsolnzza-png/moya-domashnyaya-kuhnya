@@ -721,8 +721,8 @@ async function renderImport(){
     if(fetchLinkButton) fetchLinkButton.onclick=async()=>{
       const source=document.querySelector('#sourceurl').value.trim();
       const status=document.querySelector('#linkstatus');
-      if(!source){alert('Сначала вставь ссылку Facebook или Instagram.');return;}
-      fetchLinkButton.disabled=true;fetchLinkButton.textContent='Получаю публикацию…';status.textContent='Проверяю, доступна ли публичная публикация через Meta…';
+      if(!source){alert('Сначала вставь ссылку Facebook, Instagram или TikTok.');return;}
+      fetchLinkButton.disabled=true;fetchLinkButton.textContent='Получаю публикацию…';status.textContent='Проверяю, доступна ли публичная публикация…';
       try{
         const {data,error}=await supabase.functions.invoke('recipe-link-preview',{body:{url:source}});
         if(error) throw error;
