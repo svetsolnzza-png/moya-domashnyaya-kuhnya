@@ -805,7 +805,7 @@ async function renderImport(){
         raw=document.querySelector('#importingredients').value.trim();
         const steps=document.querySelector('#importsteps').value.trim();
         if(!raw){alert('Добавь ингредиенты.');return;}
-        draft={title:titleValue||'Домашний рецепт',instructions:steps,sourceUrl:null,description:null,servings:2,isPp:false,isKeto:false,category:guessRecipeCategory(titleValue,raw+' '+steps),ingredients:parseIngredientLines(raw),rawText:raw};
+        draft={title:titleValue,instructions:steps,sourceUrl:null,description:null,servings:2,isPp:false,isKeto:false,category:guessRecipeCategory(titleValue,raw+' '+steps),ingredients:parseIngredientLines(raw),rawText:raw};
       }else{
         raw=document.querySelector('#importtext').value.trim();
         if(!raw){alert('Добавь текст рецепта или распознай фотографию.');return;}
@@ -817,7 +817,7 @@ async function renderImport(){
         }
         const parsed=parseRecipeText(raw);
         const selectedPhotos=Array.from(document.querySelector('#recipeimage')?.files||[]);
-        draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,category:guessRecipeCategory(parsed.title,raw),ingredients:parsed.ingredients,rawText:raw,photoFiles:selectedPhotos,photoFile:selectedPhotos[0]||null};
+        draft={title:parsed.title,instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,category:guessRecipeCategory(parsed.title,raw),ingredients:parsed.ingredients,rawText:raw,photoFiles:selectedPhotos,photoFile:selectedPhotos[0]||null};
       }
       if(!draft.ingredients.length&&mode==='manual'){alert('Добавь ингредиенты в формате «Курица — 500 г».');return;}
       renderImportPreview();
@@ -922,7 +922,7 @@ function parseIngredientLines(raw){
     const n=draft.nutrition,net=n?Math.max(0,n.carbs-n.fiber):null;
     document.querySelector('#previewnutrition').textContent=n?'На порцию (оценка): '+Math.round(n.calories)+' ккал · Б '+n.protein.toFixed(1)+' г · Ж '+n.fat.toFixed(1)+' г · У '+n.carbs.toFixed(1)+' г · клетчатка '+n.fiber.toFixed(1)+' г · чистые углеводы '+net.toFixed(1)+' г.':'КБЖУ пока не подтверждено.';
     const errors=[];
-    if(!title||title==='Название рецепта')errors.push('укажи название');
+    if(!title||title==='Название рецепта'||/^(?:фото|photo|image|zdjęcie|zdjecie)\s*\d*\s*:?$/i.test(title))errors.push('укажи настоящее название блюда');
     if(!items.length)errors.push('добавь хотя бы один ингредиент');
     if(draft.ingredients.some(x=>!x.name.trim()))errors.push('заполни названия всех строк ингредиентов');
     if(draft.ingredients.some(x=>x.amount!=null&&(!Number.isFinite(Number(x.amount))||Number(x.amount)<0)))errors.push('проверь количество ингредиентов');
@@ -969,7 +969,7 @@ function parseIngredientLines(raw){
       item.unit=document.querySelector('[data-unit="'+i+'"]').value;
     });
     const hasNutrition=!!draft.nutrition&&draft.ingredients.every(x=>x.match&&['г','кг'].includes(x.unit)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0);
-    if(!draft.title||/^Фото\s*\d+\s*:?$/i.test(draft.title)){alert('Добавь настоящее название блюда, а не заголовок фотографии.');return;} if(draft.ingredients.some(x=>!x.name.trim())){alert('Удали пустые строки ингредиентов или впиши их названия.');return;}
+    if(!draft.title||/^(?:фото|photo|image|zdjęcie|zdjecie)\s*\d*\s*:?$/i.test(draft.title)){alert('Добавь настоящее название блюда, а не заголовок фотографии.');return;} if(!draft.ingredients.length){alert('Добавь хотя бы один ингредиент перед публикацией.');return;} if(!draft.instructions.trim()){alert('Добавь способ приготовления перед публикацией.');return;} if(draft.ingredients.some(x=>!x.name.trim())){alert('Удали пустые строки ингредиентов или впиши их названия.');return;}
     if(draft.ingredients.some(x=>x.amount!=null&&(!Number.isFinite(Number(x.amount))||Number(x.amount)<0))){alert('Проверь количество ингредиентов: оно не может быть отрицательным.');return;}
     if(draft.isKeto&&draft.isPp){alert('Рецепт нельзя одновременно добавить в ПП- и кето-каталог.');return;}
     if(draft.isKeto&&(!hasNutrition||Math.max(0,draft.nutrition.carbs-draft.nutrition.fiber)>20)){alert('Для кето-каталога сначала рассчитай КБЖУ всех ингредиентов и проверь, что чистых углеводов не более 20 г на порцию.');return;}
