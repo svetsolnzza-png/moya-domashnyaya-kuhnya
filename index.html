@@ -732,7 +732,7 @@ async function renderImport(){
       const s=line.trim();if(!s)return null;
       let m=s.match(/^(.+?)\s*[—–-]\s*(по вкусу|для подачи|для украшения|немного)$/i);
       if(m)return {name:m[1].trim(),amount:null,unit:m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
-      let m=s.match(/^(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|ст\.\s*л\.?|ч\.\s*л\.?)?$/i);
+      m=s.match(/^(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|ст\.\s*л\.?|ч\.\s*л\.?)?$/i);
       if(m)return {name:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:(m[3]||'г').toLowerCase(),sort:index,match:null,searching:false,options:[]};
       m=s.match(/^(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|яйц(?:о|а|ей)?|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок))\s+(.+)$/i);
       if(m)return {name:m[3].trim(),amount:Number(m[1].replace(',','.')),unit:/^(яйц|зубчик|головк|бан)/i.test(m[2])?'шт':m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
