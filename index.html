@@ -802,7 +802,7 @@ async function renderImport(){
         raw=document.querySelector('#importingredients').value.trim();
         const steps=document.querySelector('#importsteps').value.trim();
         if(!raw){alert('Добавь ингредиенты.');return;}
-        draft={title:titleValue||'Домашний рецепт',instructions:steps,sourceUrl:null,description:null,servings:2,isPp:false,isKeto:false,category:'other',ingredients:parseIngredientLines(raw),rawText:raw};
+        draft={title:titleValue||'Домашний рецепт',instructions:steps,sourceUrl:null,description:null,servings:2,isPp:false,isKeto:false,category:guessRecipeCategory(titleValue,raw+' '+steps),ingredients:parseIngredientLines(raw),rawText:raw};
       }else{
         raw=document.querySelector('#importtext').value.trim();
         if(!raw){alert('Добавь текст рецепта или распознай фотографию.');return;}
@@ -814,13 +814,25 @@ async function renderImport(){
         }
         const parsed=parseRecipeText(raw);
         const selectedPhotos=Array.from(document.querySelector('#recipeimage')?.files||[]);
-        draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,category:'other',ingredients:parsed.ingredients,rawText:raw,photoFiles:selectedPhotos,photoFile:selectedPhotos[0]||null};
+        draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,category:guessRecipeCategory(parsed.title,raw),ingredients:parsed.ingredients,rawText:raw,photoFiles:selectedPhotos,photoFile:selectedPhotos[0]||null};
       }
       if(!draft.ingredients.length&&mode==='manual'){alert('Добавь ингредиенты в формате «Курица — 500 г».');return;}
       renderImportPreview();
     };
   }
-  function parseIngredientLines(raw){
+  function guessRecipeCategory(titleText,rawText){
+  const t=(String(titleText||'')+' '+String(rawText||'')).toLocaleLowerCase();
+  const title=String(titleText||'').toLocaleLowerCase();
+  if(/заготовк|консервац|маринован|солени|варень|джем|компот|przetwor|konfitur|marynowan|kiszon/.test(t))return 'preserves';
+  if(/завтрак|омлет|яичниц|сырник|оладь|каша|śniad|omlet|naleśnik|jajeczn/.test(title))return 'breakfast';
+  if(/суп|борщ|бульон|уха|zupa|krem z|rosół/.test(t))return 'soup';
+  if(/салат|salad|sałatk/.test(t))return 'salad';
+  if(/закуск|канапе|рулетик|bruschett|przekąsk|przystawk/.test(t))return 'snack';
+  if(/десерт|торт|пирог|чизкейк|печенье|пудинг|мусс|dessert|ciasto|sernik|ciasteczk/.test(t))return 'dessert';
+  if(/горяч|ужин|обед|куриц|говядин|свинин|рыб|паста|запеканк|котлет|стейк|dinner|obiad|kolacja|kurczak|wołow|wieprz|ryba/.test(title))return 'dinner';
+  return 'other';
+}
+function parseIngredientLines(raw){
     const splitLines=raw.split(/\r?\n/).flatMap(line=>{
       const s=line.trim().replace(/^[-•]\s*/,'');
       if(!s)return [];
