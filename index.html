@@ -758,7 +758,7 @@ async function renderImport(){
       if(m)return {name:m[1].trim(),amount:null,unit:m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
       m=s.match(/^(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|ст\.\s*л\.?|ч\.\s*л\.?)?$/i);
       if(m)return {name:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:(m[3]||'г').toLowerCase(),sort:index,match:null,searching:false,options:[]};
-      m=s.match(/^(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок)|яйц(?:о|а|ей)?)\s+(.+)$/i);
+      m=s.match(/^(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л|шт\.?|ст\.\s*л\.?|ч\.\s*л\.?|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок)|яйц(?:о|а|ей)?)\s+(.+)$/i);
       if(m)return {name:m[3].trim(),amount:Number(m[1].replace(',','.')),unit:/^(яйц|зубчик|головк|бан)/i.test(m[2])?'шт':m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
       m=s.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/i);
       if(m&&/(яйц|зубчик|головк|банан|лимон|помидор|огурец|луковиц|картофелин|перец|сосиск|ломтик|бекон)/i.test(m[2]))return {name:m[2].trim(),amount:Number(m[1].replace(',','.')),unit:'шт',sort:index,match:null,searching:false,options:[]};
@@ -770,7 +770,7 @@ async function renderImport(){
       .filter(x=>!/^Фото\s*\d+\s*:/i.test(x)&&! /^\d+\s*из\s*\d+/i.test(x));
     const cleaned=lines.filter(x=>! /^\(?\d+\s*(порц|serving)/i.test(x));
     const titleIndex=cleaned.findIndex(x=>/[А-ЯЁA-Z]{3,}/.test(x)&&x.length>7&&!/^(ингредиенты|приготовление|состав|продукты)$/i.test(x));
-    const titleValue=titleIndex>=0?cleaned[titleIndex].replace(/[|]+/g,' ').replace(/\s+/g,' ').trim():'';
+    const titleValue=titleIndex>=0?cleaned.slice(titleIndex,Math.min(titleIndex+2,cleaned.length)).filter(x=>! /\\d/.test(x)).join(' ').replace(/[|]+/g,' ').replace(/\\s+/g,' ').trim():'';
     const ingredientLines=[],stepLines=[];
     let inSteps=false;
     const stepStart=/^(приготовить|положить|добавить|взбить|вынуть|охладить|обсушить|провести|посыпать|начиная|завернуть|закрепить|жарить|запекать|выпекать|смешать|нарезать|обжарить|варить|отправить|дать|подать|перемешать|разогреть|выложить|снять|измельчить)\b/i;
