@@ -855,10 +855,10 @@ function parseIngredientLines(raw){
   }
   function parseRecipeText(raw){
     const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
-      .filter(x=>!/^Фото\s*\d+\s*:/i.test(x)&&! /^\d+\s*из\s*\d+/i.test(x));
+      .filter(x=>!/^Фото\s*\d*\s*:?$/i.test(x)&&! /^\d+\s*из\s*\d+/i.test(x));
     const cleaned=lines.filter(x=>! /^\(?\d+\s*(порц|serving)/i.test(x));
     const titleIndex=cleaned.findIndex(x=>/[А-ЯЁA-Z]{3,}/.test(x)&&x.length>7&&!/^(ингредиенты|приготовление|состав|продукты)$/i.test(x));
-    const titleValue=titleIndex>=0?cleaned.slice(titleIndex,Math.min(titleIndex+2,cleaned.length)).filter(x=>! /\\d/.test(x)).join(' ').replace(/[|]+/g,' ').replace(/\\s+/g,' ').trim():'';
+    const titleValue=titleIndex>=0?cleaned.slice(titleIndex,Math.min(titleIndex+2,cleaned.length)).filter(x=>! /\d/.test(x)).join(' ').replace(/[|]+/g,' ').replace(/\s+/g,' ').trim():'';
     const ingredientLines=[],stepLines=[];
     let inSteps=false;
     const stepStart=/^(приготовить|положить|добавить|взбить|вынуть|охладить|обсушить|провести|посыпать|начиная|завернуть|закрепить|жарить|запекать|выпекать|смешать|нарезать|обжарить|варить|отправить|дать|подать|перемешать|разогреть|выложить|снять|измельчить|add|mix|stir|beat|whisk|place|put|remove|cool|dry|wrap|secure|grill|fry|bake|roast|cook|boil|serve|preheat|chop|slice|blend|pour|sprinkle|season|dodaj|wymieszaj|mieszaj|ubij|połóż|polóż|wyjmij|ostudź|osusz|zawiń|zawin|zabezpiecz|grilluj|smaż|piecz|gotuj|podawaj|rozgrzej|pokrój|posiekaj|wlej|posyp|dopraw)\b/i;
