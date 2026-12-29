@@ -662,6 +662,24 @@ async function renderImport(){
         const fallback=document.querySelector('#linkfallback');if(fallback)fallback.hidden=false;
       }finally{fetchLinkButton.disabled=false;fetchLinkButton.textContent='Получить публикацию автоматически';}
     };
+    async function prepareOCRImage(file){
+      const bitmap=await createImageBitmap(file);
+      const maxWidth=2600,scale=Math.min(3,Math.max(1.5,maxWidth/bitmap.width));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close?.();
+      const frame=ctx.getImageData(0,0,canvas.width,canvas.height),p=frame.data;
+      for(let i=0;i<p.length;i+=4){
+        const gray=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];
+        const enhanced=Math.max(0,Math.min(255,(gray-128)*1.45+128));
+        p[i]=p[i+1]=p[i+2]=enhanced;
+      }
+      ctx.putImageData(frame,0,0);
+      return canvas;
+    }
     const imageInput=document.querySelector('#recipeimage');
     if(imageInput) imageInput.onchange=async()=>{
       const files=Array.from(imageInput.files||[]);if(!files.length)return;
@@ -683,22 +701,24 @@ async function renderImport(){
         }
         const tesseract=window.Tesseract;
         if(!tesseract||typeof tesseract.createWorker!=='function')throw new Error('Модуль распознавания загрузился некорректно. Обнови страницу и попробуй ещё раз.');
-        const worker=await tesseract.createWorker('rus+pol+eng+ukr',1,{logger:m=>{
+        const worker=await tesseract.createWorker('rus+ukr+eng',1,{logger:m=>{
           if(m.status==='recognizing text')status.textContent='Распознаю фото '+(window.currentPhoto||1)+' из '+files.length+'… '+Math.round((m.progress||0)*100)+'%';
           else if(m.status==='loading language traineddata')status.textContent='Загружаю языковые модели…';
         }});
+        await worker.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});
         const recognized=[];
         try{
           for(let i=0;i<files.length;i++){
             window.currentPhoto=i+1;
             status.textContent='Распознаю фото '+(i+1)+' из '+files.length+'…';
-            const result=await worker.recognize(files[i]);
+            const prepared=await prepareOCRImage(files[i]);
+            const result=await worker.recognize(prepared);
             const text=(result.data.text||'').trim();
             if(text)recognized.push('Фото '+(i+1)+':\n'+text);
           }
         }finally{window.currentPhoto=1;await worker.terminate();}
         const combined=recognized.join('\n\n');
-        if(combined){area.value=[area.value.trim(),combined].filter(Boolean).join('\n\n');status.textContent='Распознано фото: '+recognized.length+' из '+files.length+'. Проверь текст и нажми «Оформить рецепт с ИИ» или «Далее».';}
+        if(combined){area.value=[area.value.trim(),combined].filter(Boolean).join('\n\n');status.textContent='Фото обработано и текст распознан. Проверь результат. Если строки нечёткие, пришли крупный снимок только текста рецепта.';}
         else status.textContent='Текст не найден. Попробуй более чёткие фото, чтобы весь рецепт был виден.';
       }catch(error){status.textContent='Ошибка распознавания: '+(error&&error.message?error.message:String(error));}
     };
