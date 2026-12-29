@@ -851,7 +851,7 @@ function normalizeIngredientUnit(raw){
   return u||'г';
 }
 function parseIngredientLines(raw){
-  const units='кг|г|мл|л|шт\.?|ст\.?\s*л\.?|ч\.?\s*л\.?|kg|kilograms?|g|grams?|ml|milliliters?|l|liters?|szt\.?|sztuk[ai]?|pcs?\.?|pieces?|tbsp|tablespoons?|tsp|teaspoons?|cups?|oz|ounces?|lbs?|pounds?|łyżk[aię]|lyzk[aię]|łyżeczk[aię]|lyzeczk[aię]|ząbk[ai]|zabk[ai]|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок)|яйц(?:о|а|ей)?';
+  const units='кг|г|мл|л|шт\\.?|ст\\.?\\s*л\\.?|ч\\.?\\s*л\\.?|kg|kilograms?|g|grams?|ml|milliliters?|l|liters?|szt\\.?|sztuk[ai]?|pcs?\\.?|pieces?|tbsp|tablespoons?|tsp|teaspoons?|cups?|oz|ounces?|lbs?|pounds?|łyżk[aię]|lyzk[aię]|łyżeczk[aię]|lyzeczk[aię]|ząbk[ai]|zabk[ai]|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок)|яйц(?:о|а|ей)?';
   const unitFirst=new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*('+units+')\\s+(.+)$','i');
   const unitLast=new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s*('+units+')$','i');
   const dashed=new RegExp('^(.+?)\\s*[—–-]\\s*(\\d+(?:[.,]\\d+)?)\\s*('+units+')?$','i');
