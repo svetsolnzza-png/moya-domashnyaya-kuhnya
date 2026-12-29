@@ -765,7 +765,7 @@ async function renderImport(){
     const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     let titleValue='',ingredientLines=[],stepLines=[],section='other';
     lines.forEach(line=>{
-      if(/^Фото\\s*\\d+\\s*:/i.test(line))return;
+      if(/^Фото\s*\d+\s*:/i.test(line))return;
       if(/^(ингредиенты|состав|продукты)\s*:?\s*$/i.test(line)){section='ingredients';return;}
       if(/^(приготовление|способ приготовления|инструкция|шаги)\s*:?\s*$/i.test(line)){section='steps';return;}
       if(!titleValue&&!parseIngredientLines(line).length&&!/^(рецепт|ингредиенты|приготовление)\s*:?\s*$/i.test(line)){titleValue=line;return;}
@@ -871,7 +871,7 @@ async function renderImport(){
       item.unit=document.querySelector('[data-unit="'+i+'"]').value;
     });
     const hasNutrition=!!draft.nutrition&&draft.ingredients.every(x=>x.match&&['г','кг'].includes(x.unit)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0);
-    if(!draft.title||/^Фото\\s*\\d+\\s*:?$/i.test(draft.title)){alert('Добавь настоящее название блюда, а не заголовок фотографии.');return;} if(draft.ingredients.some(x=>!x.name.trim())){alert('Удали пустые строки ингредиентов или впиши их названия.');return;}
+    if(!draft.title||/^Фото\s*\d+\s*:?$/i.test(draft.title)){alert('Добавь настоящее название блюда, а не заголовок фотографии.');return;} if(draft.ingredients.some(x=>!x.name.trim())){alert('Удали пустые строки ингредиентов или впиши их названия.');return;}
     if(draft.ingredients.some(x=>x.amount!=null&&(!Number.isFinite(Number(x.amount))||Number(x.amount)<0))){alert('Проверь количество ингредиентов: оно не может быть отрицательным.');return;}
     if(draft.isKeto&&draft.isPp){alert('Рецепт нельзя одновременно добавить в ПП- и кето-каталог.');return;}
     if(draft.isKeto&&(!hasNutrition||Math.max(0,draft.nutrition.carbs-draft.nutrition.fiber)>20)){alert('Для кето-каталога сначала рассчитай КБЖУ всех ингредиентов и проверь, что чистых углеводов не более 20 г на порцию.');return;}
