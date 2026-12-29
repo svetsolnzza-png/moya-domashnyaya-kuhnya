@@ -299,6 +299,8 @@ function fallbackPhotoPrefix(r){
 }
 async function resolveRecipePhotos(rows){
   signedPhotos.clear();signedPhotoGalleries.clear();
+  let storageFiles=[];
+  try{const listed=await supabase.storage.from('recipe-photos').list('',{limit:200});if(!listed.error)storageFiles=listed.data||[];}catch(e){console.warn('Не удалось получить список старых фотографий',e);}
   await Promise.all((rows||[]).map(async r=>{
     try{
       const direct=r.image_url||r.photo_url||r.cover_image;
@@ -316,6 +318,7 @@ async function resolveRecipePhotos(rows){
         else console.warn('Не удалось создать ссылку на фото',r.id,path,error);
       }
       if(!urls.length&&direct)urls.push(direct);
+      if(!urls.length&&!candidates.length){const prefix=fallbackPhotoPrefix(r);const file=prefix?storageFiles.find(item=>item.name&&item.name.startsWith(prefix)):null;if(file?.name){const fallback=await supabase.storage.from('recipe-photos').createSignedUrl(file.name,3600);if(!fallback.error&&fallback.data?.signedUrl)urls.push(fallback.data.signedUrl);}}
       if(urls.length){signedPhotoGalleries.set(String(r.id),urls);signedPhotos.set(String(r.id),urls[0]);}
     }catch(photoError){console.warn('Не удалось загрузить фото рецепта',r.id,photoError);}
   }));
