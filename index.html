@@ -148,6 +148,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const app = document.querySelector('#app');
 let recipes = [], currentTab = 'home', searchText = '', selected = null, plannerWeekOffset = 0, sortMode='title';
+let detailServings=2,detailRecipeId=null;
 let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'));
 let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
@@ -457,23 +458,28 @@ function render(){
 }
 function renderDetail(r){
   const ingredients=r.recipe_ingredients||[];
+  if(detailRecipeId!==String(r.id)){detailRecipeId=String(r.id);detailServings=Math.max(1,Number(r.servings)||2);}
+  const baseServings=Math.max(1,Number(r.servings)||2),scale=detailServings/baseServings;
+  const scaledAmount=value=>value==null?'':Number((Number(value)*scale).toFixed(2)).toLocaleString(({ru:'ru-RU',uk:'uk-UA',pl:'pl-PL',en:'en-US'})[appLanguage]||'ru-RU');
   app.innerHTML=`<button class="action" id="back">${ui().back}</button><div class="panel">
   <div class="photo ${photo(r)?'':'placeholder'}" style="border-radius:14px;margin-bottom:14px">${photo(r)?`<img src="${esc(photo(r))}" alt="" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<span>Фото временно недоступно</span>'">`:`<span>${placeholder(r)}</span>`}</div>
   <div class="detail-head"><div><span class="tag">${r.is_keto?ui().keto:ui().recipe}</span><h2>${esc(title(r))}</h2><div class="muted">${esc(description(r))}</div></div><button class="action" id="fav">${favorites.has(r.id)?'♥':'♡'}</button></div>
-  <div class="stats"><span>⏱ ${Number(r.prep_minutes||0)} ${ui().minutes}</span><span>${ui().portions}: ${Number(r.servings||2)}</span></div>
+  <div class="stats"><span>⏱ ${Number(r.prep_minutes||0)} ${ui().minutes}</span><span>${ui().portions}: <button class="action" id="servings-minus" aria-label="Уменьшить порции" style="min-height:32px;padding:4px 10px">−</button> <b id="servings-count">${detailServings}</b> <button class="action" id="servings-plus" aria-label="Увеличить порции" style="min-height:32px;padding:4px 10px">＋</button></span></div>
   <div class="nutrition">
    <div><b>${metric(r.calories)}</b><small>${ui().kcal}</small></div><div><b>${r.protein_g==null?'—':metric(r.protein_g)+' г'}</b><small>${ui().protein}</small></div><div><b>${r.fat_g==null?'—':metric(r.fat_g)+' г'}</b><small>${ui().fat}</small></div><div><b>${r.carbs_g==null?'—':metric(r.carbs_g)+' г'}</b><small>${ui().carbs}</small></div><div><b>${r.fiber_g==null?'—':metric(r.fiber_g)+' г'}</b><small>${ui().fiber}</small></div><div><b>${net(r)==null?'—':metric(net(r))+' г'}</b><small>${ui().net}</small></div>
   </div>
-  ${r.nutrition_is_estimated?'<p class="muted" style="font-size:12px;margin:6px 0 12px">ⓘ '+ui().estimated+'</p>':''}<h3>${ui().ingredients}</h3>${ingredients.length?ingredients.map(i=>`<div class="ingredient"><span>${esc(ingredientName(i))}</span><b>${esc(i.amount??'')} ${esc(unitLabel(i.unit))}</b></div>`).join(''):'<p class="muted">${ui().noIngredients}</p>'}
+  ${r.nutrition_is_estimated?'<p class="muted" style="font-size:12px;margin:6px 0 12px">ⓘ '+ui().estimated+'</p>':''}<h3>${ui().ingredients}</h3>${ingredients.length?ingredients.map(i=>`<div class="ingredient"><span>${esc(ingredientName(i))}</span><b>${esc(scaledAmount(i.amount))} ${esc(unitLabel(i.unit))}</b></div>`).join(''):'<p class="muted">${ui().noIngredients}</p>'}
   <h3>${ui().method}</h3><p>${esc(instructions(r)||ui().noInstructions)}</p>
   <button class="action primary" id="addshop">${ui().addShopping}</button>
   ${currentUser&&r.owner_id===currentUser.id?'<button class="action" id="deleterecipe" style="margin-top:10px">Удалить мой рецепт</button>':''}
   </div>`;
   document.querySelector('#back').onclick=()=>{selected=null;render();};
+  document.querySelector('#servings-minus').onclick=()=>{detailServings=Math.max(1,detailServings-1);renderDetail(r);};
+  document.querySelector('#servings-plus').onclick=()=>{detailServings=Math.min(100,detailServings+1);renderDetail(r);};
   document.querySelector('#fav').onclick=()=>{favorites.has(r.id)?favorites.delete(r.id):favorites.add(r.id);saveFav();renderDetail(r);};
   document.querySelector('#addshop').onclick=()=>{
     let added=0;
-    ingredients.forEach(i=>{if(mergeShoppingItem(ingredientName(i),i.amount,unitLabel(i.unit)))added++;});
+    ingredients.forEach(i=>{if(mergeShoppingItem(ingredientName(i),i.amount==null?'':Number(i.amount)*scale,unitLabel(i.unit)))added++;});
     saveShop();alert('Список обновлён. Новых позиций: '+added+'. Повторяющиеся продукты объединены по названию и единице измерения.');
   };
   const deleteButton=document.querySelector('#deleterecipe');if(deleteButton)deleteButton.onclick=()=>deleteRecipe(r.id);
