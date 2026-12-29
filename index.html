@@ -861,11 +861,11 @@ function parseIngredientLines(raw){
     const titleValue=titleIndex>=0?cleaned.slice(titleIndex,Math.min(titleIndex+2,cleaned.length)).filter(x=>! /\\d/.test(x)).join(' ').replace(/[|]+/g,' ').replace(/\\s+/g,' ').trim():'';
     const ingredientLines=[],stepLines=[];
     let inSteps=false;
-    const stepStart=/^(приготовить|положить|добавить|взбить|вынуть|охладить|обсушить|провести|посыпать|начиная|завернуть|закрепить|жарить|запекать|выпекать|смешать|нарезать|обжарить|варить|отправить|дать|подать|перемешать|разогреть|выложить|снять|измельчить)\b/i;
+    const stepStart=/^(приготовить|положить|добавить|взбить|вынуть|охладить|обсушить|провести|посыпать|начиная|завернуть|закрепить|жарить|запекать|выпекать|смешать|нарезать|обжарить|варить|отправить|дать|подать|перемешать|разогреть|выложить|снять|измельчить|add|mix|stir|beat|whisk|place|put|remove|cool|dry|wrap|secure|grill|fry|bake|roast|cook|boil|serve|preheat|chop|slice|blend|pour|sprinkle|season|dodaj|wymieszaj|mieszaj|ubij|połóż|polóż|wyjmij|ostudź|osusz|zawiń|zawin|zabezpiecz|grilluj|smaż|piecz|gotuj|podawaj|rozgrzej|pokrój|posiekaj|wlej|posyp|dopraw)\b/i;
     cleaned.forEach((line,i)=>{
       if(i===titleIndex)return;
-      if(/^(ингредиенты|состав|продукты)\s*:?$/i.test(line))return;
-      if(/^(приготовление|способ приготовления|инструкция|шаги)\s*:?$/i.test(line)){inSteps=true;return;}
+      if(/^(ингредиенты|состав|продукты|ingredients|składniki|skladniki|zutaten|ingredientes)\s*:?$/i.test(line))return;
+      if(/^(приготовление|способ приготовления|инструкция|шаги|preparation|instructions|method|przygotowanie|sposób przygotowania|sposob przygotowania|anleitung|preparación)\s*:?$/i.test(line)){inSteps=true;return;}
       if(stepStart.test(line)||inSteps){inSteps=true;stepLines.push(line);return;}
       if(/\d/.test(line)&&! /^\(?\d+\s*порц/i.test(line))ingredientLines.push(line);
     });
