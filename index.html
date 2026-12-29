@@ -751,7 +751,7 @@ async function renderImport(){
     const splitLines=raw.split(/\r?\n/).flatMap(line=>{
       const s=line.trim().replace(/^[-•]\s*/,'');
       if(!s)return [];
-      return s.split(/,(?=\s*(?:\d|\d+\s*(?:шт|г|мл|зубчик|головк)|[А-ЯЁA-Z])/i).map(x=>x.trim()).filter(Boolean);
+      return s.split(/,(?=\s*(?:\d|\d+\s*(?:шт|г|мл|зубчик|головк)|[А-ЯЁA-Z]))/i).map(x=>x.trim()).filter(Boolean);
     });
     return splitLines.map((s,index)=>{
       let m=s.match(/^(.+?)\s*[—–-]\s*(по вкусу|для подачи|для украшения|немного)$/i);
