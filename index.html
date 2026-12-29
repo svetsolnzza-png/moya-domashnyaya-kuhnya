@@ -689,7 +689,7 @@ async function renderImport(){
     mode=next;
     draft=null;
     app.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('primary',b.dataset.mode===mode));
-    if(mode==='link') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Добавить по ссылке</h3><p class="muted">Вставь ссылку на публикацию Facebook, Instagram или TikTok. Если публикация закрыта или сайт не отдаёт текст, можно добавить скриншот.</p><label class="muted">Ссылка на публикацию</label><input id="sourceurl" type="url" placeholder="Вставь ссылку сюда" style="width:100%;margin:6px 0 12px"><button class="action primary" id="fetchlink" style="width:100%">Получить рецепт</button><div id="linkstatus" class="muted" aria-live="polite" style="margin:12px 0"></div><div id="linkfallback" hidden><label class="muted">Добавить скриншот</label><input id="recipeimage" type="file" accept="image/*" multiple style="width:100%;margin:8px 0"><div id="ocrstatus" class="muted" aria-live="polite"></div></div><label class="muted">Текст рецепта</label><textarea id="importtext" rows="5" placeholder="Здесь появится текст рецепта. Его можно исправить…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Улучшить рецепт с ИИ</button><button class="action primary" id="prepare" style="width:100%">Далее</button>';
+    if(mode==='link') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Добавить по ссылке</h3><p class="muted">Вставь ссылку на публикацию Facebook, Instagram или TikTok. Если публикация закрыта или сайт не отдаёт текст, можно добавить скриншот.</p><label class="muted">Ссылка на публикацию</label><input id="sourceurl" type="url" placeholder="Вставь ссылку сюда" style="width:100%;margin:6px 0 12px"><button class="action primary" id="fetchlink" style="width:100%">Получить рецепт</button><div id="linkstatus" class="muted" aria-live="polite" style="margin:12px 0"></div><div id="linkfallback" hidden><label class="muted">Добавить скриншоты</label><input id="recipeimage" type="file" accept="image/*" multiple style="width:100%;margin:8px 0"><label class="muted" style="display:block;margin-top:12px">Или добавить видео TikTok (до 100 МБ, максимум 3 минуты)</label><input id="recipevideo" type="file" accept="video/mp4,video/webm,video/quicktime" style="width:100%;margin:8px 0"><div class="muted">Приложение прочитает текст, который виден в кадрах видео. Речь из видео автоматически не расшифровывается.</div><div id="ocrstatus" class="muted" aria-live="polite"></div></div><label class="muted">Текст рецепта</label><textarea id="importtext" rows="5" placeholder="Здесь появится текст рецепта. Его можно исправить…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Улучшить рецепт с ИИ</button><button class="action primary" id="prepare" style="width:100%">Далее</button>';
     if(mode==='photo') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Добавить по фото</h3><p class="muted">Выбери фото или скриншот, где хорошо видны ингредиенты и приготовление.</p><label class="action primary" for="recipeimage" style="display:block;text-align:center;padding:14px">📷 Выбрать фото</label><input id="recipeimage" type="file" accept="image/*" multiple style="width:100%;margin:8px 0 12px"><div id="ocrstatus" class="muted" aria-live="polite"></div><label class="muted" for="importtext">Распознанный текст</label><textarea id="importtext" rows="6" placeholder="После распознавания здесь появится текст…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Улучшить рецепт с ИИ</button><button class="action primary" id="prepare" style="width:100%">Далее</button>';
     if(mode==='text') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Вставить текст рецепта</h3><textarea id="importtext" rows="12" placeholder="Вставь сюда текст рецепта целиком: название, ингредиенты и приготовление…" style="width:100%;margin:8px 0"></textarea><button class="action" id="aiassist" style="width:100%;margin:8px 0">✨ Оформить текст с ИИ</button><div id="ocrstatus" class="muted" aria-live="polite" style="margin:8px 0;min-height:24px"></div><button class="action primary" id="prepare" style="width:100%">Далее</button>';
     if(mode==='manual') form.innerHTML='<button class="action" id="backimport">← Все способы</button><h3>Заполнить вручную</h3><label class="muted">Название блюда</label><input id="manualtitle" placeholder="Например, курица в сливочном соусе" style="width:100%;margin:6px 0 12px"><label class="muted">Ингредиенты — каждый с новой строки</label><textarea id="importingredients" rows="7" placeholder="Курица — 500 г&#10;Сливки — 200 мл" style="width:100%;margin:6px 0 12px"></textarea><label class="muted">Приготовление</label><textarea id="importsteps" rows="6" placeholder="Опиши шаги приготовления…" style="width:100%;margin:6px 0 12px"></textarea><button class="action primary" id="prepare" style="width:100%">Далее</button>';
@@ -797,6 +797,50 @@ async function renderImport(){
         if(combined){area.value=[area.value.trim(),combined].filter(Boolean).join('\n\n');status.textContent='Фото обработано и текст распознан. Проверь результат. Если строки нечёткие, пришли крупный снимок только текста рецепта.';}
         else status.textContent='Текст не найден. Попробуй более чёткие фото, чтобы весь рецепт был виден.';
       }catch(error){status.textContent='Ошибка распознавания: '+(error&&error.message?error.message:String(error));}
+    };
+    const videoInput=document.querySelector('#recipevideo');
+    if(videoInput) videoInput.onchange=async()=>{
+      const file=videoInput.files&&videoInput.files[0];if(!file)return;
+      const status=document.querySelector('#ocrstatus'),area=document.querySelector('#importtext');
+      if(!file.type.startsWith('video/')){status.textContent='Выбери видео MP4, WebM или MOV.';videoInput.value='';return;}
+      if(file.size>100*1024*1024){status.textContent='Видео слишком большое. Максимум — 100 МБ.';videoInput.value='';return;}
+      let worker=null,objectUrl=null;
+      try{
+        status.textContent='Открываю видео и проверяю длительность…';
+        objectUrl=URL.createObjectURL(file);
+        const video=document.createElement('video');video.preload='metadata';video.muted=true;video.playsInline=true;video.src=objectUrl;
+        await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Не удалось открыть видео. Попробуй MP4.'));});
+        if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error('Не удалось определить длительность видео.');
+        if(video.duration>180)throw new Error('Видео длиннее 3 минут. Обрежь его или выбери короткий фрагмент.');
+        if(!window.Tesseract||typeof window.Tesseract.createWorker!=='function'){
+          await new Promise((resolve,reject)=>{
+            const existing=document.querySelector('script[data-tesseract-loader]');
+            if(existing){if(window.Tesseract)return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Не удалось загрузить распознавание. Проверь интернет.')),{once:true});return;}
+            const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.async=true;script.dataset.tesseractLoader='1';script.onload=resolve;script.onerror=()=>reject(new Error('Не удалось загрузить распознавание. Проверь интернет.'));document.head.appendChild(script);
+          });
+        }
+        worker=await window.Tesseract.createWorker('rus+ukr+eng',1,{logger:m=>{if(m.status==='recognizing text')status.textContent='Читаю текст в видео… '+Math.round((m.progress||0)*100)+'%';}});
+        await worker.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+        const count=Math.min(18,Math.max(6,Math.ceil(video.duration/2)));
+        const found=[];
+        for(let i=0;i<count;i++){
+          const time=Math.min(Math.max(0.1,video.duration-0.1),i*(video.duration/count));
+          status.textContent='Распознаю кадр '+(i+1)+' из '+count+'…';
+          video.currentTime=time;
+          await new Promise((resolve,reject)=>{video.onseeked=resolve;video.onerror=()=>reject(new Error('Не удалось прочитать кадр видео.'));});
+          const scale=Math.min(1.8,1800/Math.max(video.videoWidth,video.videoHeight));
+          canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
+          ctx.drawImage(video,0,0,canvas.width,canvas.height);
+          const result=await worker.recognize(canvas);
+          const text=(result.data.text||'').trim();
+          if(text&&(!found.length||!found.some(x=>x===text)))found.push(text);
+        }
+        const combined=found.map((x,i)=>'Кадр '+(i+1)+':\n'+x).join('\n\n');
+        if(combined){area.value=[area.value.trim(),combined].filter(Boolean).join('\n\n');status.textContent='Текст из видео распознан. Проверь ингредиенты и шаги — часть надписей может повторяться.';}
+        else status.textContent='На выбранных кадрах не найден текст. Попробуй скриншоты с ингредиентами.';
+      }catch(error){status.textContent='Не удалось распознать видео: '+(error&&error.message?error.message:String(error));}
+      finally{if(worker)await worker.terminate();if(objectUrl)URL.revokeObjectURL(objectUrl);}
     };
     document.querySelector('#prepare').onclick=()=>{
       let raw='',titleValue='',sourceUrl='',description=null;
