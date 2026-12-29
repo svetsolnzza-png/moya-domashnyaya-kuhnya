@@ -743,7 +743,7 @@ async function renderImport(){
   }
   function parseRecipeText(raw){
     const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    let section='other',titleValue='',ingredientLines=[],stepLines=[];
+    let titleValue='',ingredientLines=[],stepLines=[],section='other';
     lines.forEach(line=>{
       if(/^(ингредиенты|состав|продукты)\s*:?\s*$/i.test(line)){section='ingredients';return;}
       if(/^(приготовление|способ приготовления|инструкция|шаги)\s*:?\s*$/i.test(line)){section='steps';return;}
@@ -753,7 +753,13 @@ async function renderImport(){
       else if(parseIngredientLines(line).length)ingredientLines.push(line);
       else stepLines.push(line);
     });
-    return {title:titleValue,ingredients:parseIngredientLines(ingredientLines.join('\n')),instructions:stepLines.join('\n')};
+    let ingredients=parseIngredientLines(ingredientLines.join('\n'));
+    if(!ingredients.length){
+      const fallback=lines.filter(x=>x!==titleValue&&!/^(фото\s*\d+|ингредиенты|состав|продукты|приготовление|способ приготовления|инструкция|шаги)\s*:?\s*$/i.test(x));
+      ingredients=fallback.slice(0,30).map((name,i)=>({name:name.replace(/^Фото\s*\d+\s*:\s*/i,'').replace(/^[\d.)\-•]+\s*/,''),amount:null,unit:'г',sort:i,match:null,searching:false,options:[]}));
+      if(!stepLines.length)stepLines=[];
+    }
+    return {title:titleValue,ingredients,instructions:stepLines.join('\n')};
   }
   function renderImportPreview(){
     const ingredientRows=draft.ingredients.map((item,i)=>'<div class="panel" style="padding:12px;margin:8px 0"><div class="row"><input data-name="'+i+'" value="'+esc(item.name)+'" aria-label="Название ингредиента" style="flex:2"><input data-amount="'+i+'" type="number" min="0" step="any" value="'+(item.amount??'')+'" aria-label="Количество" style="width:90px"><select data-unit="'+i+'" aria-label="Единица"><option '+(item.unit==='г'?'selected':'')+'>г</option><option '+(item.unit==='кг'?'selected':'')+'>кг</option><option '+(item.unit==='мл'?'selected':'')+'>мл</option><option '+(item.unit==='л'?'selected':'')+'>л</option><option value="шт." '+(item.unit==='шт.'||item.unit==='шт'?'selected':'')+'>шт.</option><option '+(item.unit==='ст. л.'?'selected':'')+'>ст. л.</option><option '+(item.unit==='ч. л.'?'selected':'')+'>ч. л.</option><option '+(item.unit==='по вкусу'?'selected':'')+'>по вкусу</option><option '+(item.unit==='для подачи'?'selected':'')+'>для подачи</option><option '+(item.unit==='для украшения'?'selected':'')+'>для украшения</option><option '+(item.unit==='немного'?'selected':'')+'>немного</option></select></div><div class="row" style="margin-top:8px;justify-content:space-between"><button class="action" data-search="'+i+'">Найти КБЖУ</button><button class="action" data-remove-ingredient="'+i+'">Удалить</button><span class="muted" id="matchstatus-'+i+'">'+(item.match?'Выбран продукт: '+esc(item.match.product_name||'продукт'):'Продукт не выбран')+'</span></div><div id="matches-'+i+'"></div></div>').join('');
@@ -865,7 +871,7 @@ async function renderImport(){
       item.unit=document.querySelector('[data-unit="'+i+'"]').value;
     });
     const hasNutrition=!!draft.nutrition&&draft.ingredients.every(x=>x.match&&['г','кг'].includes(x.unit)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0);
-    if(!draft.title||!draft.ingredients.length||draft.ingredients.some(x=>!x.name.trim())){alert('Добавь название и заполни название каждого ингредиента.');return;}
+    if(!draft.title){alert('Добавь название блюда.');return;} if(draft.ingredients.some(x=>!x.name.trim())){alert('Удали пустые строки ингредиентов или впиши их названия.');return;}
     if(draft.ingredients.some(x=>x.amount!=null&&(!Number.isFinite(Number(x.amount))||Number(x.amount)<0))){alert('Проверь количество ингредиентов: оно не может быть отрицательным.');return;}
     if(!draft.instructions){alert('Добавь способ приготовления.');return;}
     if(draft.isKeto&&draft.isPp){alert('Рецепт нельзя одновременно добавить в ПП- и кето-каталог.');return;}
