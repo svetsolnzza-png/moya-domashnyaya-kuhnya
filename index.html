@@ -152,6 +152,17 @@ let favorites = new Set(JSON.parse(localStorage.getItem('mdk_favorites') || '[]'
 let shopping = JSON.parse(localStorage.getItem('mdk_shopping') || '[]');
 let importDrafts = JSON.parse(localStorage.getItem('mdk_import_drafts') || '[]');
 let currentUser = null, cloudShoppingListId = null, shoppingSyncQueue = Promise.resolve();
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  document.querySelector('#home-install')?.classList.remove('install-unavailable');
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  const button=document.querySelector('#home-install');
+  if(button)button.textContent='✓ Приложение установлено';
+});
 const languageLabels={
   ru:{brand:'Моя кухня',sub:'Домашние рецепты · заготовки · закуски · горячие блюда',tabs:['Главная','Кето','ПП-рецепты','Заготовки на зиму','Закуски','Горячие блюда','Избранное','Покупки','Моё меню','Импорт','Аккаунт'],setting:'Язык интерфейса',hint:'Выбери язык приложения. Настройка сохранится на этом устройстве.',saved:'Язык интерфейса сохранён.'},
   pl:{brand:'Moja kuchnia',sub:'Domowe przepisy · przetwory · przekąski · dania na gorąco',tabs:['Start','Keto','Przepisy fit','Przetwory na zimę','Przekąski','Dania na gorąco','Ulubione','Zakupy','Moje menu','Import','Konto'],setting:'Język aplikacji',hint:'Wybierz język aplikacji. Ustawienie zostanie zapisane na tym urządzeniu.',saved:'Zapisano język aplikacji.'},
@@ -394,7 +405,7 @@ function render(){
   if(currentTab==='home'){
     const featured=recipes.slice(0,4);
     const categoryTiles=[['keto','🥑','Кето','До 20 г чистых углеводов'],['pp','🥗','ПП-рецепты','Сбалансированные блюда'],['winter','🫙','Заготовки','Домашние запасы'],['snacks','🍅','Закуски','Идеи для перекуса'],['hot','🍲','Горячие блюда','Обеды и ужины']];
-    app.innerHTML=`<section class="home-hero panel"><div class="tag">ТВОЯ ДОМАШНЯЯ КУХНЯ</div><h2 style="font-size:30px;margin:12px 0 8px">Что приготовим сегодня?</h2><p class="muted">Ищи по названию или продуктам, выбирай рецепт и собирай список покупок.</p><div class="tools"><input class="search" id="home-search" placeholder="Например: курица, сыр, кабачок…"><button class="action primary" id="home-find">Найти</button></div><div class="actions"><button class="action primary" id="home-import">＋ Добавить рецепт</button><button class="action" id="home-shopping">🛒 Список покупок</button></div></section>
+    app.innerHTML=`<section class="home-hero panel"><div class="tag">ТВОЯ ДОМАШНЯЯ КУХНЯ</div><h2 style="font-size:30px;margin:12px 0 8px">Что приготовим сегодня?</h2><p class="muted">Ищи по названию или продуктам, выбирай рецепт и собирай список покупок.</p><div class="tools"><input class="search" id="home-search" placeholder="Например: курица, сыр, кабачок…"><button class="action primary" id="home-find">Найти</button></div><div class="actions"><button class="action primary" id="home-import">＋ Добавить рецепт</button><button class="action" id="home-shopping">🛒 Список покупок</button><button class="action" id="home-install">＋ Установить приложение</button></div></section>
     <div class="home-section"><h2>Категории</h2><div class="home-categories">${categoryTiles.map(c=>`<button class="home-category" data-go-tab="${c[0]}"><span>${c[1]}</span><b>${c[2]}</b><small>${c[3]}</small></button>`).join('')}</div></div>
     <div class="home-section"><div class="home-section-head"><h2>Попробуй сегодня</h2><button class="text-action" id="home-all">Все рецепты →</button></div><section class="grid">${featured.length?featured.map(card).join(''):'<div class="empty">Рецепты скоро появятся.</div>'}</section></div>
     <div class="home-tip"><b>✨ Идея дня</b><p>Напиши, какие продукты есть дома — и подбери блюдо из того, что уже есть.</p><button class="action" id="home-ai">Подобрать по продуктам</button></div>`;
@@ -402,6 +413,16 @@ function render(){
     document.querySelector('#home-search').onkeydown=e=>{if(e.key==='Enter')document.querySelector('#home-find').click();};
     document.querySelector('#home-import').onclick=()=>{currentTab='import';render();};
     document.querySelector('#home-shopping').onclick=()=>{currentTab='shopping';render();};
+    document.querySelector('#home-install').onclick=async()=>{
+      if(deferredInstallPrompt){
+        deferredInstallPrompt.prompt();
+        const choice=await deferredInstallPrompt.userChoice;
+        if(choice?.outcome==='accepted')document.querySelector('#home-install').textContent='✓ Приложение устанавливается';
+        deferredInstallPrompt=null;
+      }else{
+        alert('Чтобы установить приложение на телефон:\\n\\nAndroid: открой меню браузера ⋮ и выбери «Установить приложение» или «Добавить на главный экран».\\n\\niPhone: нажми «Поделиться» в Safari и выбери «На экран Домой».');
+      }
+    };
     document.querySelector('#home-all').onclick=()=>{currentTab='all';searchText='';render();};
     document.querySelector('#home-ai').onclick=()=>{currentTab='import';render();};
     app.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.goTab;render();});
