@@ -309,7 +309,7 @@ async function resolveRecipePhotos(rows){
       const urls=[];
       for(const raw of [...new Set(candidates)]){
         if(/^https?:\/\//i.test(String(raw))){urls.push(String(raw));continue;}
-        const path=String(raw).replace(/^\/?recipe-photos\//,'').replace(/^\\/+/, '');
+        const path=String(raw).replace(/^\/?recipe-photos\//,'').replace(/^\/+/, '');
         if(!path)continue;
         const {data,error}=await supabase.storage.from('recipe-photos').createSignedUrl(path,3600);
         if(!error&&data?.signedUrl)urls.push(data.signedUrl);
