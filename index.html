@@ -632,7 +632,7 @@ async function renderAccount(){
     };
     document.querySelector('#signout').onclick=async()=>{
       const {error}=await supabase.auth.signOut();
-      if(error)alert(error.message);else renderAccount();
+      if(error)alert(error.message);else{currentUser=null;cloudShoppingListId=null;await loadRecipes();await renderAccount();}
     };
     return;
   }
@@ -650,7 +650,7 @@ async function renderAccount(){
     try{
       const {data,error}=await supabase.auth.signInWithPassword(c);
       if(error){show('Не удалось войти: '+error.message);return;}
-      if(data?.user){await renderAccount();}else show('Не удалось выполнить вход. Проверь почту и пароль.');
+      if(data?.user){currentUser=data.user;cloudShoppingListId=null;await loadRecipes();await renderAccount();}else show('Не удалось выполнить вход. Проверь почту и пароль.');
     }catch(error){show('Ошибка соединения: '+(error?.message||String(error)));}
     finally{if(document.querySelector('#signin')){document.querySelector('#signin').disabled=false;document.querySelector('#signin').textContent='Войти';}}
   };
@@ -661,7 +661,8 @@ async function renderAccount(){
     try{
       const {data,error}=await supabase.auth.signUp({...c,options:{emailRedirectTo:'https://moya-domashnyaya-kuhnya.onrender.com/'}});
       if(error){show('Не удалось зарегистрироваться: '+error.message);return;}
-      show(data?.session?'Регистрация завершена. Аккаунт активен.':'Если адрес ещё не зарегистрирован, письмо с подтверждением отправлено. Проверь почту и папку «Спам».');
+      if(data?.user&&data?.session){currentUser=data.user;cloudShoppingListId=null;await loadRecipes();await renderAccount();}
+      else show('Если адрес ещё не зарегистрирован, письмо с подтверждением отправлено. Проверь почту и папку «Спам».');
     }catch(error){show('Ошибка соединения: '+(error?.message||String(error)));}
     finally{if(document.querySelector('#signup')){document.querySelector('#signup').disabled=false;document.querySelector('#signup').textContent='Регистрация';}}
   };
