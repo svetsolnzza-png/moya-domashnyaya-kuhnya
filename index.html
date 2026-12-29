@@ -450,6 +450,7 @@ function renderDetail(r){
   const scaledAmount=value=>value==null?'':Number((Number(value)*scale).toFixed(2)).toLocaleString(({ru:'ru-RU',uk:'uk-UA',pl:'pl-PL',en:'en-US'})[appLanguage]||'ru-RU');
   app.innerHTML=`<button class="action" id="back">${ui().back}</button><div class="panel">
   <div class="photo ${photo(r)?'':'placeholder'}" style="border-radius:14px;margin-bottom:14px">${photo(r)?`<img src="${esc(photo(r))}" alt="" onerror="this.parentElement.classList.add('placeholder');this.remove();this.parentElement.innerHTML='<span>Фото временно недоступно</span>'">`:`<span>${placeholder(r)}</span>`}</div>
+  ${photos(r).slice(1).map((src,i)=>'<img src="'+esc(src)+'" alt="Фото '+(i+2)+' рецепта" loading="lazy" style="width:100%;max-width:180px;height:120px;object-fit:cover;border-radius:12px;margin:4px">').join('')}
   <div class="detail-head"><div><span class="tag">${r.is_keto?ui().keto:ui().recipe}</span><h2>${esc(title(r))}</h2><div class="muted">${esc(description(r))}</div></div><button class="action" id="fav">${favorites.has(r.id)?'♥':'♡'}</button></div>
   <div class="stats"><span>⏱ ${Number(r.prep_minutes||0)} ${ui().minutes}</span><span>${ui().portions}: <button class="action" id="servings-minus" aria-label="Уменьшить порции" style="min-height:32px;padding:4px 10px">−</button> <b id="servings-count">${detailServings}</b> <button class="action" id="servings-plus" aria-label="Увеличить порции" style="min-height:32px;padding:4px 10px">＋</button></span></div>
   <div class="nutrition">
