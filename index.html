@@ -813,7 +813,7 @@ async function renderImport(){
         raw=document.querySelector('#importingredients').value.trim();
         const steps=document.querySelector('#importsteps').value.trim();
         if(!raw){alert('Добавь ингредиенты.');return;}
-        draft={title:titleValue||'Домашний рецепт',instructions:steps,sourceUrl:null,description:null,servings:2,isPp:false,isKeto:false,ingredients:parseIngredientLines(raw),rawText:raw};
+        draft={title:titleValue||'Домашний рецепт',instructions:steps,sourceUrl:null,description:null,servings:2,isPp:false,isKeto:false,category:'other',ingredients:parseIngredientLines(raw),rawText:raw};
       }else{
         raw=document.querySelector('#importtext').value.trim();
         if(!raw){alert('Добавь текст рецепта или распознай фотографию.');return;}
@@ -825,7 +825,7 @@ async function renderImport(){
         }
         const parsed=parseRecipeText(raw);
         const selectedPhoto=document.querySelector('#recipeimage')?.files?.[0]||null;
-        draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,ingredients:parsed.ingredients,rawText:raw,photoFile:selectedPhoto};
+        draft={title:parsed.title||'Домашний рецепт',instructions:parsed.instructions,sourceUrl:sourceUrl,description:description,servings:2,isPp:false,isKeto:false,category:'other',ingredients:parsed.ingredients,rawText:raw,photoFile:selectedPhoto};
       }
       if(!draft.ingredients.length&&mode==='manual'){alert('Добавь ингредиенты в формате «Курица — 500 г».');return;}
       renderImportPreview();
@@ -870,7 +870,7 @@ async function renderImport(){
   }
   function renderImportPreview(){
     const ingredientRows=draft.ingredients.map((item,i)=>'<div class="panel" style="padding:12px;margin:8px 0"><div class="row"><input data-name="'+i+'" value="'+esc(item.name)+'" aria-label="Название ингредиента" style="flex:2"><input data-amount="'+i+'" type="number" min="0" step="any" value="'+(item.amount??'')+'" aria-label="Количество" style="width:90px"><select data-unit="'+i+'" aria-label="Единица"><option '+(item.unit==='г'?'selected':'')+'>г</option><option '+(item.unit==='кг'?'selected':'')+'>кг</option><option '+(item.unit==='мл'?'selected':'')+'>мл</option><option '+(item.unit==='л'?'selected':'')+'>л</option><option value="шт." '+(item.unit==='шт.'||item.unit==='шт'?'selected':'')+'>шт.</option><option '+(item.unit==='ст. л.'?'selected':'')+'>ст. л.</option><option '+(item.unit==='ч. л.'?'selected':'')+'>ч. л.</option><option '+(item.unit==='по вкусу'?'selected':'')+'>по вкусу</option><option '+(item.unit==='для подачи'?'selected':'')+'>для подачи</option><option '+(item.unit==='для украшения'?'selected':'')+'>для украшения</option><option '+(item.unit==='немного'?'selected':'')+'>немного</option></select></div><div class="row" style="margin-top:8px;justify-content:flex-end"><button class="action" data-remove-ingredient="'+i+'">Удалить ингредиент</button></div></div>').join('');
-    form.innerHTML='<div class="panel"><h3>Проверь рецепт перед публикацией</h3><label class="muted">Название блюда</label><input id="drafttitle" value="'+esc(draft.title)+'" style="width:100%;margin:6px 0 12px"><div class="row" style="gap:8px;align-items:center;margin:8px 0"><label class="muted" for="draftservings">Количество порций</label><input id="draftservings" type="number" min="1" max="100" value="'+draft.servings+'" style="width:90px"></div><h3>Ингредиенты</h3><p class="muted">Просто проверь список. Количество можно оставить пустым. Ничего искать и подбирать не нужно.</p>'+ingredientRows+'<button class="action" id="add-ingredient" style="width:100%;margin:8px 0">+ Добавить ингредиент</button><p id="nutritionresult" class="muted">КБЖУ необязательно.</p><div id="draftvalidation" class="notice" style="margin:10px 0">Проверь обязательные поля перед публикацией.</div><label class="muted" for="draftphoto">Фотография блюда (JPEG, PNG или WebP, до 5 МБ)</label><input id="draftphoto" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;margin:8px 0"><div id="photoerror" class="muted" aria-live="polite"></div><div id="recipecardpreview" class="panel" style="margin:12px 0;background:var(--card,#f7f7f7)"><h3>Предпросмотр карточки</h3><img id="previewphoto" alt="Фото блюда" style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:8px 0"><div id="previewtitle" style="font-weight:700;font-size:18px">Название рецепта</div><p id="previewmeta" class="muted"></p><h4>Ингредиенты</h4><ul id="previewingredients"></ul><h4>Приготовление</h4><div id="previewsteps" style="white-space:pre-wrap"></div><p id="previewnutrition" class="muted"></p></div><label class="check" style="margin:8px 0"><input type="checkbox" id="draftpp"><span>Добавить в каталог ПП-рецептов</span></label><label class="check" style="margin:8px 0"><input type="checkbox" id="draftketo"><span>Добавить в кето-каталог (не более 20 г чистых углеводов на порцию)</span></label><label class="muted">Приготовление — каждый шаг с новой строки</label><textarea id="draftsteps" rows="7" style="width:100%;margin:6px 0 12px" placeholder="Можно добавить способ приготовления, но это необязательно.">'+esc(draft.instructions)+'</textarea><p class="muted">Проверь последовательность шагов и исправь текст перед публикацией.</p><button class="action primary" id="saveresult" style="width:100%">Опубликовать рецепт</button><button class="action" id="backedit" style="width:100%;margin-top:8px">Назад к импорту</button></div>';
+    form.innerHTML='<div class="panel"><h3>Проверь рецепт перед публикацией</h3><label class="muted">Название блюда</label><input id="drafttitle" value="'+esc(draft.title)+'" style="width:100%;margin:6px 0 12px"><div class="row" style="gap:8px;align-items:center;margin:8px 0"><label class="muted" for="draftservings">Количество порций</label><input id="draftservings" type="number" min="1" max="100" value="'+draft.servings+'" style="width:90px"></div><label class="muted" for="draftcategory">Категория рецепта</label><select id="draftcategory" style="width:100%;margin:6px 0 12px"><option value="other">Другое</option><option value="breakfast">Завтрак</option><option value="salad">Салат</option><option value="soup">Суп</option><option value="snack">Закуска</option><option value="dinner">Горячее блюдо</option><option value="dessert">Десерт</option><option value="preserves">Заготовка на зиму</option></select><h3>Ингредиенты</h3><p class="muted">Просто проверь список. Количество можно оставить пустым. Ничего искать и подбирать не нужно.</p>'+ingredientRows+'<button class="action" id="add-ingredient" style="width:100%;margin:8px 0">+ Добавить ингредиент</button><p id="nutritionresult" class="muted">КБЖУ необязательно.</p><div id="draftvalidation" class="notice" style="margin:10px 0">Проверь обязательные поля перед публикацией.</div><label class="muted" for="draftphoto">Фотография блюда (JPEG, PNG или WebP, до 5 МБ)</label><input id="draftphoto" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;margin:8px 0"><div id="photoerror" class="muted" aria-live="polite"></div><div id="recipecardpreview" class="panel" style="margin:12px 0;background:var(--card,#f7f7f7)"><h3>Предпросмотр карточки</h3><img id="previewphoto" alt="Фото блюда" style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:8px 0"><div id="previewtitle" style="font-weight:700;font-size:18px">Название рецепта</div><p id="previewmeta" class="muted"></p><h4>Ингредиенты</h4><ul id="previewingredients"></ul><h4>Приготовление</h4><div id="previewsteps" style="white-space:pre-wrap"></div><p id="previewnutrition" class="muted"></p></div><label class="check" style="margin:8px 0"><input type="checkbox" id="draftpp"><span>Добавить в каталог ПП-рецептов</span></label><label class="check" style="margin:8px 0"><input type="checkbox" id="draftketo"><span>Добавить в кето-каталог (не более 20 г чистых углеводов на порцию)</span></label><label class="muted">Приготовление — каждый шаг с новой строки</label><textarea id="draftsteps" rows="7" style="width:100%;margin:6px 0 12px" placeholder="Можно добавить способ приготовления, но это необязательно.">'+esc(draft.instructions)+'</textarea><p class="muted">Проверь последовательность шагов и исправь текст перед публикацией.</p><button class="action primary" id="saveresult" style="width:100%">Опубликовать рецепт</button><button class="action" id="backedit" style="width:100%;margin-top:8px">Назад к импорту</button></div>';
     const readIngredientInputs=()=>draft.ingredients.forEach((item,i)=>{
       const name=document.querySelector('[data-name="'+i+'"]'),amount=document.querySelector('[data-amount="'+i+'"]'),unit=document.querySelector('[data-unit="'+i+'"]');
       if(name)item.name=name.value.trim();if(amount)item.amount=amount.value===''?null:Number(amount.value);if(unit)item.unit=unit.value;
@@ -885,6 +885,8 @@ async function renderImport(){
     const photoInput=document.querySelector('#draftphoto');
     if(draft.photoFile){const transfer=new DataTransfer();transfer.items.add(draft.photoFile);photoInput.files=transfer.files;}
     photoInput.onchange=()=>{const file=photoInput.files?.[0];const error=document.querySelector('#photoerror');if(!file){draft.photoFile=null;updateRecipeCardPreview();return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){photoInput.value='';draft.photoFile=null;error.textContent='Выбери JPEG, PNG или WebP размером не более 5 МБ.';updateRecipeCardPreview();return;}draft.photoFile=file;error.textContent='Фото готово к загрузке.';updateRecipeCardPreview();};
+    document.querySelector('#draftcategory').value=draft.category||'other';
+    document.querySelector('#draftcategory').onchange=e=>draft.category=e.target.value;
     document.querySelector('#drafttitle').onchange=e=>draft.title=e.target.value.trim();
     document.querySelector('#draftservings').onchange=e=>{draft.servings=Math.max(1,Math.min(100,Number(e.target.value)||1));e.target.value=draft.servings;updateNutritionSummary();};
     document.querySelector('#draftsteps').onchange=e=>{draft.instructions=e.target.value;updateRecipeCardPreview();};
@@ -968,9 +970,9 @@ async function renderImport(){
     if(draft.isKeto&&draft.isPp){alert('Рецепт нельзя одновременно добавить в ПП- и кето-каталог.');return;}
     if(draft.isKeto&&(!hasNutrition||Math.max(0,draft.nutrition.carbs-draft.nutrition.fiber)>20)){alert('Для кето-каталога сначала рассчитай КБЖУ всех ингредиентов и проверь, что чистых углеводов не более 20 г на порцию.');return;}
     const btn=document.querySelector('#saveresult');btn.disabled=true;btn.textContent='Публикую…';
+    let uploadedPhotoPath=null;
     try{
       const n=hasNutrition?draft.nutrition:null;
-      let uploadedPhotoPath=null;
       if(draft.photoFile){
         const ext=draft.photoFile.type==='image/png'?'png':draft.photoFile.type==='image/webp'?'webp':'jpg';
         uploadedPhotoPath='ordinary/import-'+crypto.randomUUID()+'.'+ext;
@@ -978,7 +980,7 @@ async function renderImport(){
         if(uploadError)throw new Error('Не удалось загрузить фото: '+uploadError.message);
       }
       const {data:created,error}=await supabase.from('recipes').insert({
-        owner_id:user.id,is_public:true,is_keto:!!draft.isKeto,is_pp:!!draft.isPp,category:'other',
+        owner_id:user.id,is_public:true,is_keto:!!draft.isKeto,is_pp:!!draft.isPp,category:draft.category||'other',
         title_ru:draft.title,description_ru:draft.description,instructions_ru:draft.instructions,
         servings:draft.servings,image_path:uploadedPhotoPath,
         calories:n?Number(n.calories.toFixed(1)):null,
@@ -994,7 +996,7 @@ async function renderImport(){
       if(ingredientError){await supabase.from('recipes').delete().eq('id',created.id);if(uploadedPhotoPath)await supabase.storage.from('recipe-photos').remove([uploadedPhotoPath]);throw ingredientError;}
       alert(hasNutrition?'Рецепт опубликован. КБЖУ рассчитано ориентировочно по выбранным продуктам.':'Рецепт опубликован без КБЖУ: для всех ингредиентов не было подтверждённых данных в базе.');
       await loadRecipes();currentTab=draft.isKeto?'keto':draft.isPp?'pp':'all';render();
-    }catch(error){alert('Не удалось опубликовать рецепт: '+(error&&error.message?error.message:String(error)));btn.disabled=false;btn.textContent='Опубликовать рецепт';}
+    }catch(error){if(uploadedPhotoPath)await supabase.storage.from('recipe-photos').remove([uploadedPhotoPath]).catch(()=>{});alert('Не удалось опубликовать рецепт: '+(error&&error.message?error.message:String(error)));btn.disabled=false;btn.textContent='Опубликовать рецепт';}
   }
   renderImportStart();
 }
