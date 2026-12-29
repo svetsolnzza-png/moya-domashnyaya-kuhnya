@@ -841,9 +841,9 @@ function normalizeIngredientUnit(raw){
   if(/^(g|grams?|г)$/.test(u))return 'г';
   if(/^(ml|milliliters?|мл)$/.test(u))return 'мл';
   if(/^(l|liters?|litr(?:y|ów|ow)?|л)$/.test(u))return 'л';
-  if(/^(szt\\.?|sztuk[ai]?|pcs?\\.?|pieces?)$/.test(u))return 'шт.';
-  if(/^(tbsp|tablespoons?|łyżk[aię]|lyzk[aię]|ст\\.?\\s*л\\.?)$/.test(u))return 'ст. л.';
-  if(/^(tsp|teaspoons?|łyżeczk[aię]|lyzeczk[aię]|ч\\.?\\s*л\\.?)$/.test(u))return 'ч. л.';
+  if(/^(szt\.?|sztuk[ai]?|pcs?\.?|pieces?)$/.test(u))return 'шт.';
+  if(/^(tbsp|tablespoons?|łyżk[aię]|lyzk[aię]|ст\.?\s*л\.?)$/.test(u))return 'ст. л.';
+  if(/^(tsp|teaspoons?|łyżeczk[aię]|lyzeczk[aię]|ч\.?\s*л\.?)$/.test(u))return 'ч. л.';
   if(/^(cup|cups)$/.test(u))return 'стакан';
   if(/^(oz|ounces?)$/.test(u))return 'унция';
   if(/^(lb|lbs|pounds?)$/.test(u))return 'фунт';
@@ -851,22 +851,25 @@ function normalizeIngredientUnit(raw){
   return u||'г';
 }
 function parseIngredientLines(raw){
-  const unitPattern='кг|г|мл|л|шт\\.?|ст\\.?\\s*л\\.?|ч\\.?\\s*л\\.?|kg|kilograms?|g|grams?|ml|milliliters?|l|liters?|szt\\.?|sztuk[ai]?|pcs?\\.?|pieces?|tbsp|tablespoons?|tsp|teaspoons?|cups?|oz|ounces?|lbs?|pounds?|łyżk[aię]|lyzk[aię]|łyżeczk[aię]|lyzeczk[aię]|ząbk[ai]|zabk[ai]|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок)|яйц(?:о|а|ей)?';
-  const splitLines=raw.split(/\\r?\\n/).flatMap(line=>{
-    const value=line.trim().replace(/^[-•]\\s*/,'');
+  const units='кг|г|мл|л|шт\.?|ст\.?\s*л\.?|ч\.?\s*л\.?|kg|kilograms?|g|grams?|ml|milliliters?|l|liters?|szt\.?|sztuk[ai]?|pcs?\.?|pieces?|tbsp|tablespoons?|tsp|teaspoons?|cups?|oz|ounces?|lbs?|pounds?|łyżk[aię]|lyzk[aię]|łyżeczk[aię]|lyzeczk[aię]|ząbk[ai]|zabk[ai]|зубчик(?:а|ов)?|головк(?:а|и|у)?|бан(?:ка|ки|ок)|яйц(?:о|а|ей)?';
+  const unitFirst=new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*('+units+')\\s+(.+)$','i');
+  const unitLast=new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s*('+units+')$','i');
+  const dashed=new RegExp('^(.+?)\\s*[—–-]\\s*(\\d+(?:[.,]\\d+)?)\\s*('+units+')?$','i');
+  const splitLines=raw.split(/\r?\n/).flatMap(line=>{
+    const value=line.trim().replace(/^[-•]\s*/,'');
     if(!value)return [];
-    return value.split(/,(?=\\s*(?:\\d|[А-ЯЁA-ZĄĆĘŁŃÓŚŹŻ]))/i).map(x=>x.trim()).filter(Boolean);
+    return value.split(/,(?=\s*(?:\d|[А-ЯЁA-ZĄĆĘŁŃÓŚŹŻ]))/i).map(x=>x.trim()).filter(Boolean);
   });
   return splitLines.map((value,index)=>{
-    let m=value.match(/^(.*?)\\s*[—–-]\\s*(по вкусу|для подачи|для украшения|немного|do smaku|do podania|for serving)$/i);
+    let m=value.match(/^(.*?)\s*[—–-]\s*(по вкусу|для подачи|для украшения|немного|do smaku|do podania|for serving)$/i);
     if(m)return {name:m[1].trim(),amount:null,unit:m[2].toLowerCase(),sort:index,match:null,searching:false,options:[]};
-    m=value.match(new RegExp('^(.+?)\\\\s*[—–-]\\\\s*(\\\\d+(?:[.,]\\\\d+)?)\\\\s*('+unitPattern+')?$','i'));
+    m=value.match(dashed);
     if(m)return {name:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:normalizeIngredientUnit(m[3]),sort:index,match:null,searching:false,options:[]};
-    m=value.match(new RegExp('^(\\\\d+(?:[.,]\\\\d+)?)\\\\s*('+unitPattern+')\\\\s+(.+)$','i'));
+    m=value.match(unitFirst);
     if(m)return {name:m[3].trim(),amount:Number(m[1].replace(',','.')),unit:normalizeIngredientUnit(m[2]),sort:index,match:null,searching:false,options:[]};
-    m=value.match(new RegExp('^(.+?)\\\\s+(\\\\d+(?:[.,]\\\\d+)?)\\\\s*('+unitPattern+')$','i'));
+    m=value.match(unitLast);
     if(m)return {name:m[1].trim(),amount:Number(m[2].replace(',','.')),unit:normalizeIngredientUnit(m[3]),sort:index,match:null,searching:false,options:[]};
-    m=value.match(/^(\\d+(?:[.,]\\d+)?)\\s+(.+)$/i);
+    m=value.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/i);
     if(m&&/(яйц|зубчик|головк|банан|лимон|помидор|огурец|луковиц|картофелин|перец|сосиск|ломтик|бекон|jajk|ząbk|zabk|cytryn|pomidor|ogórek|ogorek|cebula)/i.test(m[2]))return {name:m[2].trim(),amount:Number(m[1].replace(',','.')),unit:'шт.',sort:index,match:null,searching:false,options:[]};
     return null;
   }).filter(x=>x&&x.name.length>1);
